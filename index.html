@@ -1,0 +1,2554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Omniscio Settings — Proposed Redesign</title>
+<style>
+  :root {
+    --bg: #0A0D1F;
+    --bg-elevated: #12162B;
+    --bg-card: #171B31;
+    --bg-input: #1A1E36;
+    --bg-hover: #1D2240;
+    --border: rgba(255, 255, 255, 0.06);
+    --border-strong: rgba(255, 255, 255, 0.10);
+    --text: #F0F4FB;
+    --text-muted: #8B8FA8;
+    --text-dim: #6B7085;
+    --text-section: #7A7F9E;
+    --accent: #7B6BFF;
+    --accent-hover: #8B7BFF;
+    --accent-soft: rgba(123, 107, 255, 0.15);
+    --accent-active: rgba(123, 107, 255, 0.22);
+    --accent-border: rgba(123, 107, 255, 0.35);
+    --danger: #FF6B6B;
+    --success: #4ADE80;
+    --warning: #FBBF24;
+    --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.6);
+    --radius-sm: 6px;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    background: radial-gradient(ellipse at top, #14172E 0%, var(--bg) 60%);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'SF Pro Text', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+  }
+
+  /* App shell */
+  .app { display: flex; height: 100vh; padding: 32px; gap: 24px; }
+  .stage-hint {
+    position: fixed; top: 8px; left: 50%; transform: translateX(-50%);
+    font-size: 11px; color: var(--text-dim); letter-spacing: 0.06em;
+    text-transform: uppercase; z-index: 100; pointer-events: none;
+  }
+
+  /* Settings panel container */
+  .settings-panel {
+    display: flex;
+    flex: 1;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    max-width: 1440px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 280px;
+    flex-shrink: 0;
+    background: rgba(0, 0, 0, 0.15);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px 12px;
+  }
+  .sidebar-title {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .close-btn {
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    background: transparent; border: none; color: var(--text-muted);
+    cursor: pointer; border-radius: 6px; font-size: 18px;
+    transition: background 0.15s;
+  }
+  .close-btn:hover { background: var(--bg-hover); color: var(--text); }
+
+  .search-container { padding: 4px 16px 12px; }
+  .search-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-input {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 8px 12px 8px 32px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-input:focus { border-color: var(--accent-border); }
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    color: var(--text-dim);
+    pointer-events: none;
+    width: 14px; height: 14px;
+  }
+
+  .advanced-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 20px 12px;
+    margin: 0 4px;
+    font-size: 12px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .advanced-toggle-row .toggle-label {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .advanced-toggle-row .adv-badge {
+    background: rgba(251, 191, 36, 0.12);
+    color: var(--warning);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 12px 24px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  .nav::-webkit-scrollbar { width: 8px; }
+  .nav::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+  .nav::-webkit-scrollbar-track { background: transparent; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--text);
+    font-size: 13px;
+    transition: background 0.12s;
+    user-select: none;
+  }
+  .nav-item:hover { background: var(--bg-hover); }
+  .nav-item.active {
+    background: var(--accent-active);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--accent-border);
+  }
+  .nav-item .nav-icon {
+    width: 16px; height: 16px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .nav-item.active .nav-icon { color: var(--accent); }
+  .nav-item .nav-label { flex: 1; }
+
+  .nav-group-header {
+    padding: 14px 12px 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-section);
+    display: flex; align-items: center; gap: 6px;
+    cursor: pointer;
+  }
+  .nav-group-header .chevron {
+    width: 12px; height: 12px;
+    transition: transform 0.15s;
+    color: var(--text-dim);
+  }
+  .nav-group-header.collapsed .chevron { transform: rotate(-90deg); }
+  .nav-group-header .group-desc {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+  .nav-subitems {
+    padding-left: 4px;
+    overflow: hidden;
+    transition: max-height 0.2s ease;
+  }
+  .nav-subitems.collapsed { max-height: 0 !important; }
+
+  /* Content area */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 32px 60px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  .content::-webkit-scrollbar { width: 10px; }
+  .content::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+  .content::-webkit-scrollbar-track { background: transparent; }
+
+  .page-header {
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .page-icon { color: var(--text-muted); }
+  .page-title { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+
+  /* Sub-tabs */
+  .sub-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sub-tabs::-webkit-scrollbar { display: none; }
+  .sub-tab {
+    padding: 8px 14px;
+    border-radius: 8px 8px 0 0;
+    background: transparent;
+    border: 1px solid transparent;
+    border-bottom: none;
+    color: var(--text-muted);
+    font-size: 13px;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    white-space: nowrap;
+    font-family: inherit;
+    transition: color 0.12s, background 0.12s;
+    position: relative;
+    top: 1px;
+  }
+  .sub-tab:hover { color: var(--text); background: var(--bg-hover); }
+  .sub-tab.active {
+    color: var(--text);
+    background: var(--bg-card);
+    border-color: var(--border);
+  }
+  .sub-tab-icon { width: 14px; height: 14px; opacity: 0.9; }
+
+  /* Subsection header */
+  .subsection {
+    margin-bottom: 32px;
+  }
+  .subsection-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 4px;
+    color: var(--text);
+  }
+  .subsection-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 0 0 14px;
+  }
+
+  /* Setting card */
+  .setting-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    transition: border-color 0.12s;
+  }
+  .setting-card:hover { border-color: var(--border-strong); }
+  .setting-card.advanced {
+    border-left: 2px solid var(--warning);
+  }
+  .setting-card.hidden { display: none; }
+  .setting-body { flex: 1; min-width: 0; }
+  .setting-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin: 0 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .setting-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 0;
+    line-height: 1.55;
+  }
+  .setting-control {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 8px;
+  }
+  .setting-card.stacked { flex-direction: column; }
+  .setting-card.stacked .setting-control { width: 100%; }
+
+  .pill-badge {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .badge-advanced {
+    background: rgba(251, 191, 36, 0.12);
+    color: var(--warning);
+  }
+  .badge-new {
+    background: rgba(74, 222, 128, 0.12);
+    color: var(--success);
+  }
+  .badge-lab {
+    background: rgba(123, 107, 255, 0.18);
+    color: var(--accent);
+  }
+  .badge-restart {
+    background: rgba(251, 191, 36, 0.12);
+    color: var(--warning);
+  }
+
+  /* Toggle */
+  .toggle {
+    position: relative;
+    width: 40px; height: 22px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    cursor: pointer;
+    transition: background 0.18s;
+    flex-shrink: 0;
+  }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    left: 2px; top: 1px;
+    width: 18px; height: 18px;
+    background: #a1a5b8;
+    border-radius: 50%;
+    transition: transform 0.18s, background 0.18s;
+  }
+  .toggle.on {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .toggle.on::after {
+    transform: translateX(18px);
+    background: #fff;
+  }
+
+  /* Segmented button group */
+  .segmented {
+    display: inline-flex;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .seg-btn {
+    padding: 6px 14px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.12s, color 0.12s;
+  }
+  .seg-btn:hover { color: var(--text); }
+  .seg-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .seg-icon { width: 14px; height: 14px; }
+
+  /* Select / Dropdown */
+  .select-wrap {
+    position: relative;
+    min-width: 200px;
+  }
+  .select {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 8px 32px 8px 12px;
+    border-radius: 8px;
+    appearance: none;
+    cursor: pointer;
+    outline: none;
+  }
+  .select:hover { border-color: var(--border-strong); }
+  .select:focus { border-color: var(--accent-border); }
+  .select-chevron {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+    width: 14px; height: 14px;
+  }
+
+  /* Text input */
+  .text-input {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 8px 12px;
+    outline: none;
+    min-width: 240px;
+    transition: border-color 0.12s;
+  }
+  .text-input:hover { border-color: var(--border-strong); }
+  .text-input:focus { border-color: var(--accent-border); }
+  .text-input.mono { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 12px; }
+
+  .number-input {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 8px 12px;
+    outline: none;
+    width: 100px;
+    text-align: right;
+    transition: border-color 0.12s;
+  }
+  .number-input:focus { border-color: var(--accent-border); }
+
+  /* Button (action) */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-icon { width: 14px; height: 14px; }
+
+  /* Hotkey pill */
+  .hotkey-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--text);
+  }
+  .hotkey-key {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 11px;
+    min-width: 20px;
+    text-align: center;
+  }
+  .hotkey-sep { color: var(--text-dim); font-size: 11px; margin: 0 2px; }
+
+  /* Radio */
+  .radio-group { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+  .radio-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    cursor: pointer;
+    padding: 4px 0;
+  }
+  .radio-dot {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+    background: var(--bg-input);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 2px;
+  }
+  .radio-dot::after {
+    content: '';
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .radio-item.selected .radio-dot { border-color: var(--accent); }
+  .radio-item.selected .radio-dot::after { opacity: 1; }
+  .radio-label { font-size: 13px; color: var(--text); font-weight: 500; margin: 0; }
+  .radio-desc { font-size: 12px; color: var(--text-muted); margin: 2px 0 0; }
+
+  /* Card grid (visual themes) */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+    width: 100%;
+  }
+  .theme-card {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+    position: relative;
+  }
+  .theme-card:hover { border-color: var(--border-strong); }
+  .theme-card.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .theme-preview {
+    height: 60px;
+    border-radius: 6px;
+    background: var(--bg);
+    display: flex;
+    padding: 6px;
+    gap: 4px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .theme-preview .tp-side {
+    width: 24px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 3px;
+  }
+  .theme-preview .tp-main {
+    flex: 1;
+    background: rgba(255,255,255,0.03);
+    border-radius: 3px;
+    position: relative;
+  }
+  .theme-preview .tp-accent {
+    position: absolute; bottom: 4px; left: 4px; right: 20px;
+    height: 3px; border-radius: 2px;
+    background: var(--tp-color, var(--accent));
+  }
+  .theme-name { font-size: 12px; font-weight: 500; color: var(--text); }
+  .theme-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; line-height: 1.4; }
+  .theme-check {
+    position: absolute;
+    top: 8px; right: 8px;
+    width: 18px; height: 18px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: none;
+    align-items: center; justify-content: center;
+    color: #fff;
+    font-size: 11px;
+  }
+  .theme-card.selected .theme-check { display: flex; }
+
+  /* Info card */
+  .info-card {
+    background: rgba(123, 107, 255, 0.06);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .info-card .info-title { font-weight: 600; margin: 0 0 4px; }
+  .info-card .info-body { color: var(--text-muted); margin: 0; font-size: 12px; }
+
+  /* Always-on label */
+  .always-on {
+    font-size: 12px;
+    color: var(--text-dim);
+    background: var(--bg-input);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-style: italic;
+  }
+
+  /* Home page */
+  .home-title {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0 0 8px;
+  }
+  .home-subtitle {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin: 0 0 20px;
+  }
+  .home-search {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px 14px 44px;
+    font-size: 15px;
+    color: var(--text);
+    font-family: inherit;
+    outline: none;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .home-search-wrap { position: relative; margin-bottom: 24px; }
+  .home-search-icon {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+    color: var(--text-dim); width: 18px; height: 18px;
+  }
+  .home-section-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 20px 0 12px;
+  }
+  .popular-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .popular-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .popular-card:hover { border-color: var(--border-strong); background: var(--bg-hover); }
+  .popular-icon {
+    width: 20px; height: 20px;
+    color: var(--accent);
+    margin-bottom: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .popular-title { font-size: 13px; font-weight: 500; margin: 0 0 2px; }
+  .popular-desc { font-size: 12px; color: var(--text-muted); margin: 0; line-height: 1.4; }
+
+  .home-row-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .home-widget {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+  }
+  .home-widget-header {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .home-widget-body { font-size: 13px; }
+  .recent-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 0; cursor: pointer; border-radius: 6px;
+  }
+  .recent-name { color: var(--text); }
+  .recent-time { color: var(--text-dim); font-size: 12px; }
+
+  .browse-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .browse-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: border-color 0.12s;
+  }
+  .browse-card:hover { border-color: var(--border-strong); }
+  .browse-title { font-size: 14px; font-weight: 600; margin: 0 0 3px; }
+  .browse-desc { font-size: 12px; color: var(--text-muted); margin: 0 0 10px; }
+  .browse-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .browse-tag {
+    background: var(--bg-input);
+    color: var(--text-muted);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  /* CLI approval group */
+  .cli-group {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 4px 0;
+    margin-bottom: 16px;
+  }
+  .cli-group-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-section);
+    padding: 12px 18px 8px;
+  }
+  .cli-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 18px;
+    border-top: 1px solid var(--border);
+    gap: 12px;
+  }
+  .cli-row-body { flex: 1; }
+  .cli-row-label { font-size: 13px; margin: 0; }
+  .cli-row-desc { font-size: 12px; color: var(--text-muted); margin: 2px 0 0; }
+
+  /* Status pill */
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+  .status-connected { background: rgba(74, 222, 128, 0.12); color: var(--success); }
+  .status-disconnected { background: rgba(107, 112, 133, 0.15); color: var(--text-muted); }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* Sub-nav within a subsection page */
+  .inner-tabs {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .inner-tab {
+    color: var(--text-muted);
+    font-size: 13px;
+    cursor: pointer;
+    padding-bottom: 8px;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -13px;
+    background: none; border: none; border-bottom: 2px solid transparent;
+    font-family: inherit;
+  }
+  .inner-tab.active {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+  }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+  .empty-state-title { font-size: 15px; margin: 0 0 6px; color: var(--text); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--accent);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 200;
+    pointer-events: none;
+    box-shadow: 0 8px 24px rgba(123, 107, 255, 0.4);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Icons */
+  .icon-svg { width: 16px; height: 16px; stroke-width: 1.8; }
+
+  @media (max-width: 900px) {
+    .app { padding: 8px; }
+    .sidebar { width: 240px; }
+    .popular-grid { grid-template-columns: repeat(2, 1fr); }
+    .browse-grid, .home-row-2col { grid-template-columns: 1fr; }
+    .content { padding: 20px 20px 60px; }
+  }
+</style>
+</head>
+<body>
+<div class="stage-hint">Omniscio Settings — Proposed Redesign Prototype</div>
+<div class="app">
+  <div class="settings-panel">
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title">Settings</div>
+        <button class="close-btn" title="Close">×</button>
+      </div>
+      <div class="search-container">
+        <div class="search-input-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="search-input" id="search" placeholder="Search settings..." />
+        </div>
+      </div>
+      <div class="advanced-toggle-row">
+        <div class="toggle-label">
+          <span>Show advanced</span>
+          <span class="adv-badge">Dev</span>
+        </div>
+        <div class="toggle" id="advanced-toggle" onclick="toggleAdvanced()"></div>
+      </div>
+      <div class="nav" id="nav"></div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// ICON LIBRARY
+// ============================================================
+const ICONS = {
+  home: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12L12 3l9 9M5 10v10h14V10"/></svg>',
+  palette: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 100 20 5 5 0 010-10c1.5 0 3-1 3-3s-1-3-3-3a10 10 0 00-10 10"/></svg>',
+  settings: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>',
+  bell: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>',
+  inbox: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg>',
+  play: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>',
+  cpu: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>',
+  user: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  shield: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  zap: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  link: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>',
+  grid: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>',
+  keyboard: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>',
+  flask: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10 2v7.5L4 21h16l-6-11.5V2"/><line x1="8" y1="2" x2="16" y2="2"/></svg>',
+  chevronDown: '<svg class="icon-svg chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="6 9 12 15 18 9"/></svg>',
+  chevronRight: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="9 18 15 12 9 6"/></svg>',
+  chevron: '<svg class="icon-svg select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="6 9 12 15 18 9"/></svg>',
+  moon: '<svg class="seg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>',
+  sun: '<svg class="seg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
+  monitor: '<svg class="seg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+  sidebarLeft: '<svg class="seg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>',
+  sidebarRight: '<svg class="seg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></svg>',
+  text: '<svg class="seg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>',
+  folder: '<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>',
+  clock: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  hardDrive: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/></svg>',
+  power: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18.36 6.64a9 9 0 11-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>',
+};
+
+// ============================================================
+// STATE
+// ============================================================
+const state = {
+  currentSection: 'home',
+  showAdvanced: false,
+  values: {},           // setting id → current value
+  expanded: {},         // nav group id → boolean
+  activeInnerTab: {},   // section id → sub-tab index
+  searchQuery: '',
+};
+
+// Save/load state from URL hash for shareable state
+function loadStateFromUrl() {
+  const hash = window.location.hash.slice(1);
+  if (hash) {
+    const parts = hash.split(':');
+    if (parts[0]) state.currentSection = parts[0];
+    if (parts[1] === 'adv') state.showAdvanced = true;
+  }
+}
+function updateUrl() {
+  const parts = [state.currentSection];
+  if (state.showAdvanced) parts.push('adv');
+  history.replaceState(null, '', '#' + parts.join(':'));
+}
+
+// ============================================================
+// DATA SCHEMA - Section definitions with real settings
+// ============================================================
+
+// Small helper for quick toggle setting
+const T = (id, label, desc, def, opts = {}) => ({
+  type: 'toggle', id, label, desc, default: def, ...opts,
+});
+const SEL = (id, label, desc, options, def, opts = {}) => ({
+  type: 'select', id, label, desc, options, default: def, ...opts,
+});
+const SEG = (id, label, desc, options, def, opts = {}) => ({
+  type: 'segmented', id, label, desc, options, default: def, ...opts,
+});
+const NUM = (id, label, desc, def, opts = {}) => ({
+  type: 'number', id, label, desc, default: def, ...opts,
+});
+const TXT = (id, label, desc, def, opts = {}) => ({
+  type: 'text', id, label, desc, default: def, ...opts,
+});
+const HDR = (label, desc) => ({ type: 'header', label, desc });
+const INFO = (title, body) => ({ type: 'info', title, body });
+
+const SECTIONS = {
+  home: {
+    id: 'home',
+    icon: 'home',
+    label: 'Home',
+    type: 'home',
+  },
+
+  // ============ APPEARANCE ============
+  appearance: {
+    id: 'appearance',
+    icon: 'palette',
+    label: 'Appearance',
+    description: 'Theme, sidebar, fonts, motion',
+    innerTabs: ['Theme & Visual', 'Sidebar', 'Text', 'Motion & Polish', 'Layout Mods'],
+    tabs: {
+      'Theme & Visual': [
+        SEG('theme', 'Theme', 'Dark, light, or follow your system.',
+          [
+            { value: 'dark', label: 'Dark', icon: 'moon' },
+            { value: 'light', label: 'Light', icon: 'sun' },
+            { value: 'system', label: 'System', icon: 'monitor' },
+          ], 'dark'),
+        {
+          type: 'card-grid', id: 'visualTheme', label: 'Visual Theme',
+          desc: 'Choose how your app looks. Visual flourishes: hover lift, count-up stats, ambient backgrounds, and more.',
+          options: [
+            { value: 'glass', label: 'Glassmorphism', desc: 'Frosted glass panels with subtle blur and depth', color: '#7B6BFF' },
+            { value: 'linear', label: 'Linear', desc: 'Ultra-clean and minimal, inspired by Linear app', color: '#5E6AD2' },
+            { value: 'warm', label: 'Warm Charcoal', desc: 'Cozy brown tones with gold accents', color: '#D4A574' },
+            { value: 'aurora', label: 'Aurora', desc: 'Animated color blobs drifting behind panels', color: '#8B5CF6' },
+            { value: 'soft', label: 'Soft Depth', desc: 'Layered surfaces with subtle shadows for depth', color: '#7B6BFF' },
+            { value: 'neon', label: 'Neon Accent', desc: 'Deep black with purple glow lines and accents', color: '#A855F7' },
+            { value: 'spotify', label: 'Spotify', desc: 'Rounded card panels with green accents', color: '#1DB954' },
+            { value: 'luxury', label: 'Minimal Luxury', desc: 'Thin fonts with gold accents and wide spacing', color: '#D4AF37' },
+            { value: 'gradient', label: 'Gradient', desc: 'Indigo-to-pink gradient fading down sidebars', color: '#EC4899' },
+            { value: 'neu', label: 'Neumorphic', desc: 'Raised panels with soft shadows and tactile feel', color: '#7B6BFF' },
+            { value: 'frosted', label: 'Frosted Tiers', desc: 'Deep navy with GitHub-inspired blue accents', color: '#58A6FF' },
+            { value: 'vercel', label: 'Vercel Clean', desc: 'True black with monochrome borders and precision', color: '#FFFFFF' },
+            { value: 'liquid', label: 'Liquid Glass', desc: 'Frosted translucent panels with luminous edges', color: '#7B6BFF' },
+          ],
+          default: 'glass',
+        },
+        SEG('chatDepth', 'Chat card style', 'How chat cards are rendered — flat, softly shadowed, or with glassy elevation.',
+          [{ value: 'flat', label: 'Flat' }, { value: 'soft', label: 'Soft' }, { value: 'glass', label: 'Glass' }], 'soft'),
+        T('structuredProse', 'Show structured agent prose inline', 'Show the agent\'s in-between commentary (headings, lists, longer prose) as regular message bubbles instead of folding it into the activity row.', true),
+        T('gitBranch', 'Show current git branch in header', 'Display the active git branch next to the session name. Can be disabled per hub.', true),
+        T('statusShapes', 'Status shape icons', 'Show a small shape icon on session status dots (a bell for needs-you, a question bubble for a question) so status is readable without relying on color alone.', true),
+      ],
+      'Sidebar': [
+        SEG('sidebarPos', 'Sidebar position', 'Place project and session sidebars on the left or right side of the window.',
+          [{ value: 'left', label: 'Left', icon: 'sidebarLeft' }, { value: 'right', label: 'Right', icon: 'sidebarRight' }], 'left'),
+        T('hideProjects', 'Hide Projects sidebar', 'Collapse the projects sidebar to maximize chat area. A thin edge gutter remains clickable to re-open it. Shortcut: Ctrl+\\', false),
+        T('hideSessions', 'Hide Sessions sidebar', 'Collapse the sessions sidebar to maximize chat area. Shortcut: Ctrl+Shift+\\', false),
+        T('autoDetectIcons', 'Auto-detect hub icons', 'Scan hub folders for favicons and logos to display in the sidebar.', true),
+        T('showOnlyActive', 'Show only active projects', 'Hide projects with no recent activity from the sidebar list.', false),
+        T('iconsOnly', 'Projects sidebar icons only', 'Collapse projects sidebar to a compact icons-only rail.', false),
+        T('sortByUsage', 'Sort sidebar by usage', 'Rank projects within each divider by how recently and often you used them.', false),
+        NUM('usageWindow', 'Usage window (days)', 'How many days of activity count toward the usage ranking above.', 30, { min: 1, max: 365 }),
+      ],
+      'Text': [
+        SEG('fontSize', 'Desktop text size', 'Text size on desktop. Phones use the Mobile text size setting below.',
+          [
+            { value: 'xs', label: 'XS' }, { value: 's', label: 'S' }, { value: 'm', label: 'M' },
+            { value: 'l', label: 'L' }, { value: 'xl', label: 'XL' }, { value: 'xxl', label: 'XXL' }, { value: 'xxxl', label: 'XXXL' },
+          ], 'xl'),
+        SEG('mobileFontSize', 'Mobile text size', 'Text size on phones and narrow touch screens, kept separate from desktop.',
+          [
+            { value: 'xs', label: 'XS' }, { value: 's', label: 'S' }, { value: 'm', label: 'M' },
+            { value: 'l', label: 'L' }, { value: 'xl', label: 'XL' }, { value: 'xxl', label: 'XXL' }, { value: 'xxxl', label: 'XXXL' },
+          ], 'l'),
+      ],
+      'Motion & Polish': [
+        T('motionPolish', 'Motion polish', 'Master switch. Ambient backgrounds, count-up stats, hover lift, and other visual flourishes. Auto-quiets on reduced-motion / low-power, and safe to toggle anytime.', true),
+        T('polishAmbient', 'Ambient backgrounds', 'Slow-drifting color washes behind panels.', true, { advanced: true }),
+        T('polishDashboard', 'Dashboard count-up animation', 'Animate large numbers when they change.', true, { advanced: true }),
+        T('polishDepth', 'Depth & shadows', 'Adds subtle depth to elevated cards.', true, { advanced: true }),
+        T('polishGlideReorder', 'Glide when items reorder', 'Smoothly animate list items when the sort changes.', true, { advanced: true }),
+        T('polishInboxZero', 'Inbox zero celebration', 'A brief animation when the inbox clears.', true, { advanced: true }),
+        T('polishInteractive', 'Hover lift on buttons', 'Subtle rise-and-glow on interactive elements.', true, { advanced: true }),
+        T('polishViewCrossfade', 'View crossfade', 'Crossfade transitions between major views.', true, { advanced: true }),
+      ],
+      'Layout Mods': [
+        INFO('Layout Mods', 'Community-style layout mods that reshape core surfaces (v1: the sidebar Compact Rail). Choose per-surface mods below.'),
+        T('modsSafeMode', 'Mods safe mode', 'Kill-switch for layout mods. When on, all layout mods are disabled and every surface falls back to its standard built-in layout — the recovery lever to use if a mod causes any issue.', false),
+      ],
+    },
+  },
+};
+
+// ============ GENERAL ============
+SECTIONS.general = {
+  id: 'general', icon: 'settings', label: 'General',
+  description: 'Language, backups, mobile access',
+  innerTabs: ['Language & Region', 'App Basics', 'Backups & Data', 'Mobile Access', 'Diagnostics'],
+  tabs: {
+    'Language & Region': [
+      SEL('language', 'Language', 'Choose the display language for the interface. More languages appear as their translations complete.',
+        ['English', 'Español (es)', 'Français (fr)', 'Deutsch (de)', '日本語 (ja)', '简体中文 (zh-CN)', '繁體中文 (zh-TW)', 'Português do Brasil (pt-BR)', 'العربية (ar)', 'Tagalog (tl)', 'Bahasa Indonesia (id)', 'Türkçe (tr)', 'हिन्दी (hi)', 'اردو (ur)', 'Română (ro)', 'Magyar (hu)', 'Српски (sr)'], 'English'),
+      SEL('appTimeZone', 'App time zone', 'Used to resolve schedules, digest fire times, and daily journal reminders. Auto-detected from your OS by default.',
+        ['Auto (America/New_York)', 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Berlin', 'Asia/Tokyo', 'Asia/Singapore', 'Australia/Sydney'], 'Auto (America/New_York)'),
+      SEG('firstDayOfWeek', 'First day of week', 'Which day starts a week in calendars and weekly digests.',
+        [{ value: 'sun', label: 'Sunday' }, { value: 'mon', label: 'Monday' }], 'mon'),
+      SEG('dateFormat', 'Date format', 'How dates are displayed throughout the app.',
+        [{ value: 'us', label: 'MM/DD/YYYY' }, { value: 'iso', label: 'YYYY-MM-DD' }, { value: 'eu', label: 'DD/MM/YYYY' }], 'us'),
+    ],
+    'App Basics': [
+      { type: 'text', id: 'projectsFolder', label: 'Default projects folder', desc: 'When set, the Add Project dialog lets you type just a name to quick-create a project folder here.',
+        default: '/Users/dianatevanian/Documents/Software Projects', mono: true },
+      { type: 'text', id: 'dataFolder', label: 'Data folder', desc: 'Where Omniscio stores your settings, sessions, and database.',
+        default: '/Users/dianatevanian/Library/Application Support/agent-mission-control', mono: true },
+      { type: 'action', label: 'Open Data Folder', icon: 'folder' },
+      NUM('dataRetention', 'Data retention days', 'How long finished sessions are kept before they are removed to save disk space.', 30, { min: 1, max: 365 }),
+      T('launchStartup', 'Launch on startup', 'Automatically start Omniscio when you log in to your computer.', false),
+      T('closeToTray', 'Close to tray', 'Closing the window sends Omniscio to the system tray instead of quitting.', false),
+      T('reduceTerminalPopups', 'Reduce terminal popups (Windows)', 'Route Claude sessions through a hidden console so tool commands don\'t flash windows. Windows only.', false),
+      T('crashAutoSend', 'Auto-email crash reports', 'When Omniscio crashes, email a detailed crash report with a scrubbed excerpt of the log file attached. Throttled to 15 emails per day.', true),
+      NUM('communicationsRetention', 'Communications retention (days)', 'Opt-in retention for SMS/Telegram/Slack messages, meeting transcripts + audio, and voice samples. 0 = keep forever. 30-3650 days when set.', 0, { min: 0, max: 3650 }),
+    ],
+    'Backups & Data': [
+      T('backupEnabled', 'Automatic backups', 'Snapshot your Omniscio data at the interval below. Backups are stored locally.', true),
+      NUM('backupInterval', 'Backup interval (hours)', 'How often the automatic backup runs.', 6, { min: 1, max: 24 }),
+      NUM('backupRetention', 'Backup retention', 'How many recent backups to keep. Older ones are deleted automatically.', 28, { min: 3, max: 50 }),
+      HDR('Backup mirror', 'Also mirror backups to a second folder (external drive, cloud sync folder, network share).'),
+      T('mirrorEnabled', 'Backup mirror', 'When on, backups are also copied to the mirror path below.', false),
+      TXT('mirrorPath', 'Mirror path', 'Where to copy each new backup.', '', { mono: true, placeholder: '/Volumes/Backup/Omniscio' }),
+      SEL('mirrorAutoSync', 'Mirror auto-sync mode', 'When the mirror runs automatically.', ['off', 'session (after each session ends)', 'scheduled'], 'off'),
+      T('mirrorIncludeRecordings', 'Include screen recordings in mirror', 'Screen recordings are large; opt-in to include them.', false),
+      T('crossDeviceSync', 'Cross-device sync', 'In-development: sync selected data (settings, quick replies, tags) across your signed-in devices.', false, { isLab: true }),
+    ],
+    'Mobile Access': [
+      INFO('Mobile access', 'These settings control how your phone reaches this Omniscio install. Requires Mobile Access to be enabled in your account.'),
+      T('requireMobileApproval', 'Require mobile device approval', 'Every new phone must be explicitly approved from this desktop before it can read or act — 2FA for the mobile bridge.', true),
+      T('grandfatherDevices', 'Grandfather existing mobile devices', 'Devices already recognized before device-approval shipped keep working with no forced re-approval. Turn off to require every device to re-approve.', true),
+      T('mobileLocation', 'Report device location for approval', 'When approving a new phone, the phone tells this desktop its coarse city/region (from public IP). Turn off to hide that detail from the approval card.', true),
+      T('mobileInstantShell', 'Instant mobile shell', 'Faster mobile app-shell load: skip the eager preload and lazy-load feature code as needed.', true),
+      SEL('webAccessBindHost', 'Web access bind host', 'Which network interface the mobile relay listens on. Loopback is safest.',
+        [{ value: '127.0.0.1', label: '127.0.0.1 (loopback only, recommended)' }, { value: '0.0.0.0', label: '0.0.0.0 (all interfaces)' }], '127.0.0.1'),
+      T('tunnelEnabled', 'Cloud tunnel', 'Use the Omniscio cloud relay so your phone can reach this desktop from anywhere, not just the local network.', false),
+    ],
+    'Diagnostics': [
+      SEL('logLevel', 'Log level', 'Controls how much detail is written to the log file. Higher levels include all lower levels. Use "Info" for normal operation or "Verbose" when troubleshooting.',
+        ['error', 'warn', 'info', 'verbose', 'debug'], 'info'),
+      T('emailDiagnostics', 'Email diagnostics to the team', 'Master switch for Omniscio\'s diagnostic emails from this install. On = the weekly usage digest, plus each crash unless you turn off "Email crash reports" below.', true),
+      T('emailCrashReports', 'Email crash reports', 'When diagnostics email is on, also email the team on each crash. Turn off to email only the weekly digest.', true),
+      T('emailBugReports', 'Email bug reports & feedback', 'When on, clicking the bug-report icon, sending feedback, or reporting a missed question widget also emails the Omniscio team.', true),
+      T('perfTracing', 'Performance & interaction tracing', 'Records freeze/long-task and click-latency timing to local troubleshooting logs. Nothing is sent anywhere.', true),
+      T('precomputeStats', 'Pre-compute codebase stats in the background', 'Quietly analyze and cache each hub\'s codebase stats (size, languages, git activity) so the Stats view opens instantly.', true),
+      T('inboxAnalytics', 'Track inbox attention analytics', 'Records how your inbox items behave — wait time before you clear, average pile-up, dwell time per item — for the Stats → Inbox tab. Never stores message content, phone numbers, or ids.', true),
+      T('uiUsageTracking', 'Track which UI controls you use', 'Records which buttons, menus, and sidebar integrations you actually use, so you can see what\'s used vs never used and decide what to remove or hide.', true),
+      HDR('Disk & cleanup'),
+      T('warnLowDisk', 'Warn about low disk space', 'Get an inbox warning if free disk space drops below the threshold and automatic cleanup cannot free enough.', true),
+      NUM('lowDiskThreshold', 'Warn when free space drops below (GB)', 'Amount of free space to keep on your working drive.', 60, { min: 5, max: 500 }),
+      T('reclaimSpace', 'Reclaim space from old archived sessions', 'Clears the hidden sub-agent output from sessions you archived over 14 days ago. Conversations untouched.', false),
+      T('autoTidy', 'Automatically tidy away controls you never use', 'Move sidebar integrations and toolbar icons you have not used in 30+ days into a quiet spot (an "Unused" group / the "…" overflow). Nothing is deleted.', false),
+    ],
+  },
+};
+
+// ============ INPUT & VOICE ============
+SECTIONS['input-voice'] = {
+  id: 'input-voice', icon: 'keyboard', label: 'Input & Voice',
+  description: 'Keyboard, hotkeys, voice, TTS',
+  innerTabs: ['Keyboard Shortcuts', 'Quick Launch', 'Voice Input', 'TTS (Read Aloud)', 'Wake Words', 'Jarvis Briefing'],
+  tabs: {
+    'Keyboard Shortcuts': [
+      INFO('Keyboard shortcuts', 'The full keybindings editor lives in a dedicated panel. This page controls global keyboard behavior; individual shortcut assignments are managed in the editor below.'),
+      { type: 'action', label: 'Open Keybindings Editor', icon: 'keyboard' },
+      HDR('Global keyboard behavior'),
+      T('showHotkeyWhisper', 'Show hotkey hint', 'A brief "(or press X)" hint near the cursor when you click a control that has a keyboard shortcut.', true),
+      T('hotkeyTrainingMode', 'Hotkey training mode', 'Clicking a control with a hotkey is BLOCKED on the first click and a "Press <key>" bubble appears at the cursor — training you to use the keyboard.', false),
+      T('capsLockSendsMessage', 'Send on Caps Lock', 'A reachable send key for one-handed layouts.', false),
+      INFO('Global hotkey', 'The system-wide hotkey to bring Omniscio to the front. Default ⌘⇧M (CommandOrControl+Shift+M). Rebind in Quick Launch below.'),
+    ],
+    'Quick Launch': [
+      HDR('Global hotkeys'),
+      {
+        type: 'hotkey', id: 'globalHotkey', label: 'Global hotkey',
+        desc: 'Bring Omniscio to the front from anywhere.',
+        default: 'CommandOrControl+Shift+M',
+      },
+      {
+        type: 'hotkey', id: 'quickLaunchHotkey', label: 'Quick Launch hotkey',
+        desc: 'Pop up the floating composer to start a session from any app — like Spotlight or Alfred.',
+        default: 'CommandOrControl+Space',
+      },
+      T('quickLaunchHotkeyEnabled', 'Enable Quick Launch hotkey', 'When off, the Quick Launch hotkey is ignored and the floating composer never appears.', true),
+      T('quickLaunchPreserveDraft', 'Remember unsent Quick Launch text', 'Keeps your draft when you close the popup without sending.', true),
+      T('quickLaunchFollowCursor', 'Follow cursor', 'Quick Launch appears wherever your cursor is (vs always centered).', false),
+      T('quickLaunchShowHarnessPicker', 'Show engine + model picker', 'Add an engine + model picker on the Quick Launch session tab.', false),
+      SEL('quickLaunchDefaultProject', 'Default project', 'Which project new Quick Launch sessions start in.',
+        ['Last used project', 'Omniscio', 'Claude', 'Personal Assistant', 'Ask new project'], 'Last used project'),
+      HDR('Panel & tool hotkeys'),
+      {
+        type: 'hotkey', id: 'kmsWindowHotkey', label: 'KMS window hotkey',
+        desc: 'Open the Knowledge (Vault) app.',
+        default: 'CommandOrControl+Alt+N',
+      },
+      {
+        type: 'hotkey', id: 'kmsQuickFindHotkey', label: 'KMS quick find',
+        desc: 'Open Quick Launch focused on the KMS/Vault find surface.',
+        default: 'CommandOrControl+Shift+Space',
+      },
+      {
+        type: 'hotkey', id: 'scratchpadWindowHotkey', label: 'Quick scratchpad',
+        desc: 'Open the Quick scratchpad overlay from any app.',
+        default: 'CommandOrControl+Alt+S',
+      },
+      {
+        type: 'hotkey', id: 'scratchpadQuickCaptureHotkey', label: 'Floating scratchpad capture',
+        desc: 'Pop a small floating note box OVER whatever app you\'re using — never switches to Omniscio.',
+        default: 'CommandOrControl+Shift+S',
+      },
+      {
+        type: 'hotkey', id: 'supermailWindowHotkey', label: 'Open Supermail window',
+        desc: 'Open Supermail in its own window.',
+        default: 'CommandOrControl+Alt+M',
+      },
+      {
+        type: 'hotkey', id: 'jarvisBriefingHotkey', label: 'Jarvis briefing hotkey',
+        desc: 'Spoken summary of the current session.',
+        default: 'CommandOrControl+Shift+J',
+      },
+    ],
+    'Voice Input': [
+      T('voiceEnabled', 'Enable voice input', 'Speak to dictate messages, or run voice commands.', false),
+      SEL('voiceSttProvider', 'Speech-to-text provider', 'Which service transcribes your voice.',
+        [
+          { value: 'local', label: 'Built-in (free, on-device)' },
+          { value: 'deepgram', label: 'Deepgram' },
+          { value: 'elevenlabs', label: 'ElevenLabs' },
+          { value: 'groq', label: 'Groq' },
+          { value: 'grok', label: 'xAI (Grok)' },
+        ], 'deepgram'),
+      SEG('voiceCommandCaptureMode', 'Capture mode', 'How voice recording works.',
+        [{ value: 'single', label: 'Single utterance' }, { value: 'continuous', label: 'Continuous' }, { value: 'buffered', label: 'Buffered' }], 'continuous'),
+      SEG('voiceDictationDelivery', 'Dictation delivery', 'What happens when transcription finishes.',
+        [{ value: 'auto-send', label: 'Auto-send' }, { value: 'review-first', label: 'Review first' }], 'auto-send'),
+      SEL('voiceLanguage', 'Voice language', 'Language spoken by you.',
+        ['en', 'es', 'fr', 'de', 'ja', 'zh', 'pt-BR'], 'en'),
+      T('voiceFeedbackSoundsPage', 'Voice feedback sounds', 'Beep on wake-word trigger and command completion.', true),
+      NUM('voiceSilenceTimeout', 'Silence timeout (ms)', 'How long to wait after silence before ending an utterance.', 3000, { min: 0, max: 10000 }),
+      HDR('Push-to-talk'),
+      T('voicePttCommandEnabled', 'PTT command hotkey', 'Push to run a voice command.', false),
+      TXT('voicePttCommandKey', 'PTT command key', 'Hotkey for push-to-talk command.', '', { mono: true, placeholder: 'F13' }),
+      T('voicePttDictateEnabled', 'PTT dictate hotkey', 'Push to dictate text.', false),
+      TXT('voicePttDictateKey', 'PTT dictate key', 'Hotkey for push-to-talk dictation.', '', { mono: true, placeholder: 'F14' }),
+      HDR('Assistant depth'),
+      T('voiceL2Enabled', 'Voice assistant', 'Talk back and forth with an AI assistant that has context about what\'s on screen and can grab more context.', false),
+      NUM('voiceL2DailyCap', 'Assistant daily cap (USD)', 'Daily spend cap for the assistant.', 1, { min: 0, max: 100 }),
+      T('voiceL3Enabled', 'Assistant advanced (L3)', 'Deeper assistant mode using a bigger model.', false, { isLab: true }),
+      NUM('voiceL3DailyCap', 'L3 daily cap (USD)', 'Daily spend cap for L3.', 1, { min: 0, max: 100 }),
+      T('voiceReportBackEnabled', 'Voice report-back', 'The assistant speaks the AI\'s response aloud after each voice command result.', false),
+      NUM('voiceReportBackCap', 'Report-back daily cap (USD)', 'Daily spend cap for report-back.', 1, { min: 0, max: 100 }),
+      NUM('sttDailyCap', 'STT daily cap (USD)', 'Master daily spend cap on speech-to-text calls.', 5, { min: 0, max: 100 }),
+    ],
+    'TTS (Read Aloud)': [
+      T('ttsEnabled', 'Enable TTS', 'Read AI messages aloud.', false),
+      SEL('ttsProvider', 'TTS provider', 'Which service generates the voice.',
+        [
+          { value: 'fish-audio', label: 'Fish Audio' },
+          { value: 'grok', label: 'xAI Grok' },
+          { value: 'elevenlabs', label: 'ElevenLabs' },
+          { value: 'speechify', label: 'Speechify (Simba)' },
+        ], 'fish-audio'),
+      SEL('elevenlabsVoiceId', 'ElevenLabs voice', 'When using ElevenLabs.',
+        ['Rachel (21m00Tcm4TlvDq8ikWAM)', 'Domi', 'Bella', 'Antoni', 'Josh', 'Arnold'], 'Rachel (21m00Tcm4TlvDq8ikWAM)'),
+      SEL('speechifyVoiceId', 'Speechify voice', 'When using Speechify.',
+        ['alec', 'sam', 'nova', 'grace'], 'alec'),
+      SEL('grokVoiceId', 'Grok voice', 'When using xAI Grok TTS.',
+        ['eve', 'ada', 'nova', 'sol'], 'eve'),
+      NUM('ttsSpeed', 'Playback speed', 'Voice speed (1.0 = normal).', 1, { min: 0.5, max: 2 }),
+      NUM('ttsVolume', 'Volume (0-1)', 'Volume level.', 0.8, { min: 0, max: 1 }),
+      T('ttsAutoRead', 'Auto-read AI messages', 'Read every AI reply aloud automatically. Off = manual only.', false),
+      NUM('ttsMaxChars', 'Max characters per utterance', 'Cap on how much text TTS speaks at once. Longer messages get truncated.', 2000, { min: 100, max: 10000 }),
+      SEL('ttsSummarizationMode', 'Long-message handling', 'What to do when the message exceeds max characters.',
+        [{ value: 'verbatim', label: 'Verbatim (truncate)' }, { value: 'summarize', label: 'Summarize before reading' }, { value: 'auto', label: 'Auto (choose per message)' }], 'auto'),
+      NUM('ttsSummarizationThreshold', 'Summarize when longer than', 'Character threshold above which the message is summarized (when mode is auto).', 500, { min: 100, max: 5000 }),
+      NUM('ttsDailyCap', 'TTS daily cap (USD)', 'Daily spend cap for TTS calls.', 5, { min: 0, max: 100 }),
+      HDR('Spoken Narration'),
+      T('narrationEnabled', 'Spoken narration mode', 'A spoken-audio recap of each completed reply — the audio sibling of Plain Speak.', false, { isLab: true }),
+      SEG('narrationMode', 'Narration mode', 'How narration plays.',
+        [{ value: 'off', label: 'Off' }, { value: 'auto', label: 'Auto' }, { value: 'click', label: 'On click' }], 'click'),
+      NUM('narrationPlaybackRate', 'Narration playback rate', 'Speed of narration playback.', 1, { min: 0.5, max: 2 }),
+      T('narrationShowReadView', 'Show read view', 'Show the narration script view alongside playback.', true),
+      T('narrationVoiceReplyAutoSend', 'Voice reply auto-send', 'After narration, the mic opens for you to reply by voice; auto-send when you finish speaking.', false),
+      NUM('narrationDailyCap', 'Narration daily cap (USD)', 'Daily spend cap for narration.', 2, { min: 0, max: 100 }),
+    ],
+    'Wake Words': [
+      T('wakeWordDetection', 'Wake word detection', 'Say "Hey Jarvis" or "Computer" to activate voice commands hands-free.', false),
+      SEG('wakeWordEngine', 'Wake word engine', 'Which model detects the wake word.',
+        [{ value: 'openwakeword', label: 'openWakeWord (free)' }, { value: 'picovoice', label: 'Picovoice (paid, retired)' }], 'openwakeword'),
+      {
+        type: 'select', id: 'wakeWordKeywords', label: 'Wake words',
+        desc: 'Which keywords activate the assistant. Multi-select in the real UI.',
+        options: ['jarvis', 'computer', 'hey-omniscio', 'jarvis + computer'], default: 'jarvis + computer',
+      },
+      SEG('wakeWordActionMode', 'What wake word does', 'Whether the wake word starts dictation or listens for a command.',
+        [{ value: 'dictation', label: 'Dictation' }, { value: 'command', label: 'Command' }], 'command'),
+      T('wakeWordFocusOnly', 'Only when Omniscio is focused', 'Detect wake word only when Omniscio has focus. Off = system-wide.', true),
+      NUM('wakeWordSensitivity', 'Sensitivity (0-1)', 'Higher = more sensitive (more false triggers). Default 0.7.', 0.7, { min: 0, max: 1 }),
+    ],
+    'Jarvis Briefing': [
+      T('jarvisBriefingEnabled', 'Enable Jarvis briefing', 'Spoken summary of the current session — activates a speaker button in every session header.', false),
+      T('jarvisBriefingAutoOnOpen', 'Auto-brief on session open', 'Read the briefing automatically when you open a session.', false),
+      T('jarvisBriefingHotkeyEnabled', 'Hotkey enabled', 'Whether the Jarvis briefing hotkey is registered globally.', true),
+      SEL('jarvisBriefingModel', 'Briefing model', 'Model used to generate the briefing script.',
+        ['openai/gpt-5.6-luna', 'claude-haiku-4-5', 'claude-sonnet-4-5'], 'openai/gpt-5.6-luna'),
+    ],
+  },
+};
+
+// ============ ADVANCED ============
+SECTIONS.advanced = {
+  id: 'advanced', icon: 'flask', label: 'Advanced',
+  description: 'Dev flags, lab features, system internals',
+  innerTabs: ['Lab (In-Development)', 'Engine A/B', 'System Internals', 'Backup Advanced', 'Marketplace'],
+  tabs: {
+    'Lab (In-Development)': [
+      INFO('Lab features', 'These are in-development features you can opt into. They may not be fully polished; expect rough edges.'),
+      T('autoFixCloudChain', 'Auto-fix broken cloud build workspace', 'When the cloud test-offload workspace fails, launch a fixer session automatically.', true, { isLab: true }),
+      T('autoFixInfraAlerts', 'Auto-fix infrastructure alerts', 'When an infrastructure alert fires, auto-launch a background session to investigate and fix.', true, { isLab: true }),
+      T('autoFixMasterDebt', 'Auto-fix master debt (vs. ask first)', 'Spawn fix sessions for accumulated master-branch debt automatically. Off = ask first.', false, { isLab: true }),
+      T('autoRefreshNotion', 'Auto-refresh Notion', 'Keep the open Notion board and page in sync automatically.', true, { isLab: true }),
+      T('recoverHiddenTrailingAnswers', 'Recover hidden trailing answers', 'Fixes a rare case where a late-returning background tool pushed the real answer into the collapsed activity section.', false, { isLab: true }),
+      T('showNotionImages', 'Show images in Notion pages', 'Load image blocks when reading a Notion page. Off by default for privacy.', false, { isLab: true }),
+      T('jiraAssignedInInbox', 'Jira: assigned to me → Inbox', 'Surface your assigned, not-done Jira issues as rows in the unified Inbox.', false, { isLab: true }),
+      T('linearNotificationsInInbox', 'Linear notifications → Inbox', 'Surface your unread Linear notifications as rows.', false, { isLab: true }),
+      T('notionPagesInInbox', 'Notion pages → Inbox', 'Surface recently-edited Notion pages as rows.', false, { isLab: true }),
+      T('prsAssignedInInbox', 'PRs assigned to me → Inbox', 'GitHub pull requests waiting on you as inbox rows.', false, { isLab: true }),
+      T('universalAiSearchEnabled', 'Universal AI search', 'One search box across every surface — keyword + semantic matches.', false, { isLab: true }),
+      T('universalCommandPaletteEnabled', 'Universal command palette (Ctrl+Shift+P)', 'Comprehensive command palette reaching every action, navigation hub, and setting.', false, { isLab: true }),
+      T('autoModelRouterEnabled', 'Auto model router', 'Each new session picks its model automatically based on the task.', false, { isLab: true }),
+      T('sessionRefillEnabled', 'Session Refill Governor', 'Keep X sessions running — the governor revives recently-active interrupted work sessions.', false, { isLab: true }),
+      T('sessionForensicsEnabled', 'Session forensics', 'Mine past sessions for friction patterns and suggest fixes.', false, { isLab: true }),
+      T('setupV2Enabled', 'Setup v2 cinematic onboarding', 'Preview the redesigned first-run flow.', false, { isLab: true }),
+      T('tryItFreeOnboardingEnabled', 'Try it free onboarding option', 'Let new users trial Claude Code on company-provided API keys.', false, { isLab: true }),
+      T('customProvidersEnabled', 'Custom AI providers', 'Add almost any web AI provider yourself — an OpenAI-compatible or Anthropic-compatible endpoint.', false, { isLab: true }),
+      T('managedProvidersEnabled', 'Managed providers (paid gateway)', 'Paid-plan users run DeepSeek and GLM sessions on Omniscio\'s own gateway keys.', false, { isLab: true }),
+    ],
+    'Engine A/B': [
+      INFO('Engine A/B toggles', 'These flags control which experimental engines your app runs on. Flipping them can change performance and behavior — the labels tell you what each does.'),
+      T('unifiedTurnEngineEnabled', 'Unified turn engine', 'Every non-Claude engine seals a finished turn through ONE shared finalize core.', true, { advanced: true }),
+      T('claudeSessionCoreEnabled', 'Claude session core', 'Routes CLAUDE\'s own turn through the shared provider session-core seam. Instant revert switch.', false, { advanced: true }),
+      T('providerSessionCoreEnabled', 'Provider session core', 'The one-shot engine family (Cursor / OpenCode / Antigravity / Hermes) runs through the shared ProviderSessionCore.', true, { advanced: true }),
+      T('realConversationLayoutEnabled', 'Real conversation layout (v2)', 'Default cold-mount renders only real user messages + agent final replies with per-turn tool chatter folded.', true, { advanced: true }),
+      T('frozenPanelRetentionEnabled', 'Frozen panel retention', 'Recently-viewed non-streaming session panels are kept mounted (Chrome-tab style) while hidden.', true, { advanced: true }),
+      T('panelKeepWarmEnabled', 'Panel keep-warm', 'Keep recently-opened main-pane surfaces mounted-but-hidden after first open.', true, { advanced: true }),
+      T('panelMountStaggerEnabled', 'Boot mount stagger', 'Admit the keep-alive pool a few panels per idle tick instead of all at once.', false, { advanced: true }),
+      T('leanHiddenPanels', 'Lean hidden panels', 'Hidden keep-alive panels render a subscription-free shell instead of the full panel body.', true, { advanced: true }),
+      T('messageVirtualizationEnabled', 'Message virtualization', 'Only render visible messages in long chats.', false, { advanced: true }),
+      T('preloadSessionsEnabled', 'Preload blank session', 'Pre-create one blank session per project so Ctrl+T is instant.', true, { advanced: true }),
+      T('prerenderInboxSessionsEnabled', 'Pre-render inbox sessions', 'Pre-render the most-recently-active inbox panels in the background.', true, { advanced: true }),
+      T('fastSessionSwitchingEnabled', 'Fast session switching', 'Snappier session switching by skipping redundant re-rendering.', true, { advanced: true }),
+      T('isolatedSessionViewEnabled', 'Isolated session view', 'Renders active session in its own background process.', false, { advanced: true }),
+      T('perSessionSubscriptionIsolation', 'Per-session subscription isolation', 'Isolate session-store subscriptions per session.', false, { advanced: true }),
+      T('mobileCreateOnSendEnabled', 'Mobile create-on-send', 'Draft composer on mobile; the real session is created only when you send.', true, { advanced: true }),
+      T('mobileFastLoadEnabled', 'Mobile fast-load', 'Lazy-load feature code on mobile so the phone parses less JavaScript before mount.', false, { advanced: true }),
+    ],
+    'System Internals': [
+      INFO('System internals', 'These are performance knobs. Wrong values here can degrade the app; leave them at defaults unless you\'re troubleshooting.'),
+      HDR('CPU & core pinning (Windows-focused)'),
+      T('reserveUiCoreEnabled', 'Reserve UI core', 'Reserves one full performance core exclusively for Omniscio\'s window + main process. Requires hybrid-topology CPU.', false, { advanced: true }),
+      T('dedicateUiCoreEnabled', 'Dedicate UI core (pin)', 'Beyond reserving, actively PIN AMC\'s processes onto the reserved core under load. Implies reserve.', false, { advanced: true }),
+      T('boostAmcProcessPriority', 'Boost AMC process priority', 'ABOVE_NORMAL priority so Omniscio wins scheduler fights over Claude CLI children (BELOW_NORMAL). Windows only.', false, { advanced: true }),
+      T('sessionAdaptiveEcoreAffinity', 'Adaptive E-core affinity for sessions', 'Confine sessions to efficient cores when CPU > 85%.', false, { advanced: true }),
+      T('sessionTreeBelowNormalPriority', 'Stamp session trees BELOW_NORMAL', 'Every session\'s tool subtree inherits below-normal priority so tools yield CPU to the UI.', true, { advanced: true }),
+      T('sessionTreeLowIoPriority', 'Session trees low IO priority', 'Sessions run at low disk-IO priority so UI page-ins aren\'t starved.', true, { advanced: true }),
+      HDR('Process caps'),
+      T('sessionCpuCapEnabled', 'Session CPU cap', 'Soft CPU rate cap applied to the singleton Job Object.', false, { advanced: true }),
+      NUM('sessionCpuCapPercent', 'CPU cap percent', 'Soft cap percentage (25-90).', 50, { min: 25, max: 90, advanced: true }),
+      T('sessionCpuCapStrict', 'CPU cap: strict (hard)', 'Enforce cap as a hard ceiling even on idle machine.', false, { advanced: true }),
+      T('sessionMaxProcessesEnabled', 'Per-session process cap', 'Kernel-enforced concurrent-process ceiling per session. Windows only.', true, { advanced: true }),
+      T('sessionAdaptiveMemoryPaging', 'Adaptive memory paging', 'Apply per-process working-set MAX under memory pressure so busy sessions page overflow to disk.', false, { advanced: true }),
+      T('sessionMemoryGuardEnabled', 'Memory guard: pace new spawns', 'Pace new session spawns while RAM-in-use is at/above the threshold.', false, { advanced: true }),
+      NUM('sessionMemoryGuardPercent', 'Memory guard threshold %', 'Whole-system RAM-in-use % at/above which spawns are held.', 85, { min: 50, max: 95, advanced: true }),
+      T('spawnOomHoldEnabled', 'Fatal-OOM spawn holds', 'Commit-headroom holds prevent spawns at the commit cliff (would crash).', true, { advanced: true }),
+      HDR('Throttles'),
+      T('agentShellThrottleEnabled', 'Agent shell throttle', 'Agent bash-command start pacing (BASH_ENV guard).', true, { advanced: true }),
+      T('agentGitThrottleEnabled', 'Agent git throttle', 'Agent-shell git admission slot + thread-cap.', true, { advanced: true }),
+      T('agentInstallThrottleEnabled', 'Agent install throttle', 'npm/npx/pnpm tree-start pacing.', true, { advanced: true }),
+      T('agentSearchThrottleEnabled', 'Agent search throttle', 'rg/grep admission slot + thread-cap.', true, { advanced: true }),
+      T('agentFindBatchingEnabled', 'Agent find batching', 'find fork-bomb batching (-exec {} \\; → {} +).', true, { advanced: true }),
+      T('heavyJobBrokerEnabled', 'Heavy job broker', 'Machine-wide admission gate on heavy background job-trees (test/typecheck/lint/build).', true, { advanced: true }),
+      T('gitReadCacheEnabled', 'Git read cache', 'Short-TTL in-memory cache in front of UI git READS.', false, { advanced: true }),
+      T('newSessionSpawnPacingEnabled', 'New-session spawn pacing', 'Admits ~3 at once, reserves an interactive lane.', true, { advanced: true }),
+      HDR('Database & memory'),
+      T('keepAmcResidentInMemory', 'Keep AMC resident in RAM', 'VirtualLock AMC\'s DB pages so the memory-mapped DB can\'t be paged out (Windows).', true, { advanced: true }),
+      T('keepDbInPrivateCache', 'Keep DB in private cache', 'Serve DB from a large private page cache instead of a file-backed memory-map. Requires restart.', false, { advanced: true, requiresRestart: true }),
+      T('offThreadDbWorkerEnabled', 'Off-thread DB worker', 'Database reads run on a background worker thread. Default off.', false, { advanced: true }),
+      T('dbWorkerAbForceOn', 'A/B force ON: off-thread DB worker', 'A/B measurement lever — force the off-thread worker on regardless of interlock. Restart for a clean measurement.', false, { advanced: true, requiresRestart: true }),
+    ],
+    'Backup Advanced': [
+      T('backupMirrorChunkedFormatEnabled', 'Chunked incremental backup format', 'In-development: content-addressed chunked format so a sync ships only the few MB that changed.', false, { advanced: true, isLab: true }),
+      NUM('backupMirrorRetentionMaxAgeDays', 'Mirror snapshot age bound (days)', 'Prune backup-mirror snapshots older than this. 0 = keep forever.', 0, { min: 0, max: 3650, advanced: true }),
+      T('portableBackupEnabled', 'Portable backup (import/export)', 'Export an encrypted backup file you can move to another computer.', false, { advanced: true, isLab: true }),
+    ],
+    'Marketplace': [
+      T('marketplaceEnabled', 'Marketplace', 'Enable the plugin marketplace surface.', true, { advanced: true }),
+      T('pluginAutoCheckUpdates', 'Auto-check for plugin updates', 'Check installed plugins for updates on a schedule.', true, { advanced: true }),
+      T('allowUnverifiedPluginBackends', 'Allow unverified plugin backends', 'Install plugins whose backend hasn\'t been reviewed by Omniscio.', false, { advanced: true }),
+      T('pluginAiNativeCliEnabled', 'Plugin AI-native CLI', 'Let the AI/CLI invoke installed plugins\' actions via ctx.cli.handle.', false, { advanced: true }),
+      T('pluginUiContributionsEnabled', 'Plugin UI contributions', 'Let plugins add their own buttons to the header toolbar and session menus.', false, { advanced: true }),
+      T('pluginDocumentsIoEnabled', 'Plugin file access (choose-a-file only)', 'Let plugins read files you pick with a "choose a file" window. Never a folder, never automatic.', false, { advanced: true }),
+    ],
+  },
+};
+
+// ============ APPS ============
+SECTIONS.apps = {
+  id: 'apps', icon: 'grid', label: 'Apps',
+  description: 'Built-in mini-apps',
+  innerTabs: [
+    'KMS (Knowledge)', 'Writer', 'Meetings', 'Screen Recorder', 'Mind Map',
+    'Tasks', 'Alarms & Pomodoro', 'Habits', 'Journal', 'Coffee',
+    'Time Tracker', 'PM Boards', 'Team Chat', 'Supermail', 'Utility Apps',
+  ],
+  tabs: {
+    'KMS (Knowledge)': [
+      T('nothariEnabled', 'Enable Knowledge (KMS)', 'A personal knowledge base with a Markdown editor, tags, backlinks, and AI aggregation.', false),
+      HDR('Editor'),
+      TXT('nothariVaultRoot', 'Vault root path', 'Where your notes live on disk.', '', { mono: true, placeholder: '/Users/you/Documents/Vault' }),
+      SEL('nothariColorMode', 'Color mode', 'Editor color scheme.', ['system', 'light', 'dark'], 'system'),
+      SEG('nothariEditorFont', 'Editor font', 'Font family for the editor.',
+        [{ value: 'sans', label: 'Sans' }, { value: 'serif', label: 'Serif' }, { value: 'mono', label: 'Mono' }], 'sans'),
+      SEG('nothariEditorFontSize', 'Editor font size', 'Base font size.',
+        [{ value: 'sm', label: 'S' }, { value: 'md', label: 'M' }, { value: 'lg', label: 'L' }, { value: 'xl', label: 'XL' }], 'md'),
+      SEG('nothariEditorWidth', 'Editor width', 'Reading measure.',
+        [{ value: 'narrow', label: 'Narrow' }, { value: 'normal', label: 'Normal' }, { value: 'wide', label: 'Wide' }, { value: 'full', label: 'Full' }], 'normal'),
+      SEG('nothariSidebarPosition', 'Sidebar position', 'File tree on the left or right.',
+        [{ value: 'left', label: 'Left' }, { value: 'right', label: 'Right' }], 'left'),
+      SEG('nothariEditorBackground', 'Editor background', 'Paper style for the writing surface.',
+        [{ value: 'theme', label: 'Theme' }, { value: 'paper', label: 'Paper' }, { value: 'sepia', label: 'Sepia' }], 'theme'),
+      SEL('nothariVisualTheme', 'KMS visual theme', 'Override the app-wide theme for KMS only.',
+        ['app', 'glassmorphism', 'linear', 'warm-charcoal', 'aurora', 'soft-depth', 'neon', 'spotify', 'luxury', 'vercel', 'liquid-glass'], 'app'),
+      T('nothariOverviewEnabled', 'Vault Overview surface', 'A dashboard summarizing your vault activity.', true),
+      T('nothariTabsPreviewMode', 'Preview-tab mode', 'Opened notes reuse one ephemeral tab (like VS Code) instead of creating a new tab each time.', false),
+      T('nothariChecklistStrikethrough', 'Strikethrough checked list items', 'Visual strike on completed checklist items.', true),
+      T('nothariFileWatcher', 'File watcher', 'Watch the vault folder for external changes.', true),
+      NUM('nothariTrashRetentionDays', 'Trash retention (days)', 'Bounded hard-purge of the .trash folder. 0 = keep forever.', 0, { min: 0, max: 3650 }),
+      HDR('AI & Costs'),
+      T('nothariAutoRegen', 'Auto-regenerate summaries', 'Automatically regenerate note summaries when the note changes.', false),
+      NUM('nothariSummaryCap', 'Summary daily cost cap (USD)', 'Daily spend cap for summary generation.', 2, { min: 0.5, max: 50 }),
+      NUM('nothariBulkSeedCap', 'Bulk seed cost cap (USD)', 'One-time cap for bulk seeding summaries across the whole vault.', 5, { min: 1, max: 50 }),
+      SEL('nothariImageModel', 'Image analysis model', 'Model used when the vault analyzes attached images.',
+        ['claude-sonnet-4-5', 'claude-opus-4-8', 'claude-haiku-4-5'], 'claude-sonnet-4-5'),
+      NUM('nothariImageCap', 'Image analysis cost cap (USD)', 'Daily cap for image analysis.', 2, { min: 0.5, max: 20 }),
+      HDR('Aggregation digest'),
+      T('nothariAggregationDaily', 'Daily aggregation digest', 'Aggregate today\'s notes into a summary each morning.', false),
+      T('nothariAggregationWeekly', 'Weekly aggregation digest', 'Aggregate the week into a summary.', true),
+      NUM('nothariAggregationDailyHour', 'Daily aggregation hour (0-23)', 'Which hour of the day the daily digest runs.', 6, { min: 0, max: 23 }),
+      NUM('nothariAggregationWeeklyDay', 'Weekly aggregation day (0=Sun)', 'Which day of the week the weekly digest runs.', 1, { min: 0, max: 6 }),
+      HDR('Agent access'),
+      T('nothariAgentToolsEnabled', 'Agent read tools', 'Agents can search and read your vault.', false),
+      T('nothariAgentWriteEnabled', 'Agent write tools', 'Agents can create, edit, and delete notes with provenance tracking.', false),
+      NUM('nothariAgentWriteRateLimit', 'Agent writes per minute', 'Per-session rate limit on agent writes.', 10, { min: 1, max: 100 }),
+      NUM('nothariAgentWriteSessionCap', 'Agent writes per session', 'Total cap on agent writes per session.', 200, { min: 1, max: 10000 }),
+    ],
+    'Writer': [
+      T('writerEnabled', 'Enable Writer', 'A standalone writing editor with saved documents, writing guidance, and (in later updates) inline AI editing.', false),
+      T('writerSidebarEnabled', 'Show Writer in sidebar', 'Adds Writer to the sidebar for one-click access.', true),
+      NUM('writerAssistantWidth', 'Assistant width (px)', 'Width of the AI assistant panel in Writer.', 400, { min: 300, max: 720 }),
+      SEL('writerPalette', 'Writer palette', 'Color palette for the Writer surface.',
+        ['none', 'parchment', 'midnight-ink', 'candlelight', 'noir', 'velvet', 'frost', 'sage', 'rose'], 'none'),
+      SEG('writerTheme', 'Writer theme', 'Light/dark for Writer independently of the app.',
+        [{ value: 'match-app', label: 'Match app' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }], 'match-app'),
+      T('writerAutocomplete', 'Inline autocomplete (ghost text)', 'AI-suggested completions as you type. Cost-sensitive.', false, { isLab: true }),
+      NUM('writerCostCap', 'Writer daily cost cap (USD)', 'Daily spend cap for Writer AI edits.', 2, { min: 0.5, max: 50 }),
+      SEL('writerModel', 'Writer model', 'Model used for chat, selection edits, and rewrite options. Automatic = Sonnet for chat, Haiku for edits.',
+        ['Automatic', 'claude-sonnet-4-5', 'claude-opus-4-8', 'claude-haiku-4-5'], 'Automatic'),
+    ],
+    'Meetings': [
+      T('meetingsEnabled', 'Enable Meetings', 'Record meetings (mic + system audio), auto-transcribe, and get AI-enhanced notes.', false, { isLab: true }),
+      T('meetingsConsentAck', 'I understand recording consent', 'Confirm you\'ve read the recording-consent notice.', false),
+      T('meetingsAutoStopInactivity', 'Auto-stop on inactivity', 'Stop the recording automatically after a long silence.', true),
+      NUM('meetingsTranscribeCap', 'Transcription daily cap (USD)', 'Daily spend cap for live transcription.', 20, { min: 0, max: 1000 }),
+      NUM('meetingsEnhanceCap', 'AI notes daily cap (USD)', 'Daily spend cap for the enhanced-notes generation.', 5, { min: 0, max: 100 }),
+      SEL('meetingsTranscriptLanguage', 'Transcription language', 'Language spoken in your meetings.',
+        ['en', 'es', 'fr', 'de', 'ja', 'zh', 'pt-BR'], 'en'),
+      SEL('meetingsSummaryLanguage', 'Summary language', 'Language for AI-written notes.',
+        ['en', 'es', 'fr', 'de', 'ja', 'zh', 'pt-BR'], 'en'),
+      TXT('meetingsJargon', 'Jargon terms', 'Comma-separated custom vocabulary to bias the transcriber.', '', { long: true }),
+    ],
+    'Screen Recorder': [
+      T('screenRecorderEnabled', 'Enable Screen Recorder', 'Full-featured screen recording with camera overlay, captions, and share links.', false),
+      SEL('screenRecorderFrameRate', 'Frame rate', 'Higher = smoother, larger files.',
+        ['15', '24', '30', '60'], '30'),
+      SEL('screenRecorderQuality', 'Recording quality', 'Balance quality against file size.',
+        ['economy', 'balanced', 'high', 'studio'], 'balanced'),
+      T('screenRecorderCountdownEnabled', 'Countdown before recording', 'Countdown so you\'re ready.', true),
+      NUM('screenRecorderCountdownSeconds', 'Countdown seconds', 'How many seconds to count down.', 3, { min: 0, max: 10 }),
+      T('screenRecorderAutoDnd', 'Do Not Disturb while recording', 'Silence notifications during recording.', false),
+      T('screenRecorderAutoShare', 'Auto-share after stopping', 'Publish a share link immediately when recording ends.', true),
+      SEL('screenRecorderRetentionMode', 'Retention mode', 'How Omniscio prunes old recordings.',
+        [{ value: 'off', label: 'Off (keep forever)' }, { value: 'age', label: 'By age' }, { value: 'size', label: 'By total size' }], 'off'),
+      NUM('screenRecorderRetentionDays', 'Retention (days)', 'When mode = By age.', 30, { min: 1, max: 3650 }),
+      SEL('screenRecorderWatermarkMode', 'Watermark', 'Add a watermark to recordings.',
+        [{ value: 'off', label: 'None' }, { value: 'text', label: 'Text' }, { value: 'image', label: 'Image' }], 'off'),
+      HDR('Snip tool (screenshots)'),
+      T('screenshotsEnabled', 'Enable Screenshots', 'The built-in snip tool plus its screenshots-only library.', false),
+      TXT('screenshotSnipHotkey', 'Snip hotkey', 'Global hotkey for the snip tool.', 'CommandOrControl+Alt+A', { mono: true }),
+      T('screenRecorderSnipCaptureSound', 'Snip capture sound', 'Play a sound on successful snip capture.', true),
+    ],
+    'Mind Map': [
+      T('mindmapEnabled', 'Enable Mind Map', 'A standalone mind-mapping canvas — build a tree of ideas with the keyboard and mouse, auto-layout, save to a library.', false),
+      SEG('mindmapColorMode', 'Color mode', 'Light/dark for Mind Map specifically.',
+        [{ value: 'system', label: 'System' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }], 'system'),
+      SEL('mindmapVisualTheme', 'Visual theme (Mind Map only)', 'Overrides the app-wide theme for the Mind Map view.',
+        ['app', 'glassmorphism', 'linear', 'aurora', 'neon', 'vercel', 'liquid-glass'], 'app'),
+      T('mindmapDottedBackground', 'Dotted background', 'Show the dotted grid on the Mind Map canvas.', true),
+      T('mindmapFullScreen', 'Prefer full-screen', 'Default to full-screen overlay instead of docked in the shell.', false),
+      T('mindmapSessionSplit', 'Split view with sessions', 'Side-by-side Mind Map + AI session (desktop only).', true),
+      NUM('mindmapAiCostCap', 'AI cost cap (USD, daily)', 'Daily spend cap for Mind Map AI features.', 1, { min: 0.5, max: 50 }),
+    ],
+    'Tasks': [
+      T('tasksV2Enabled', 'Enable Tasks V2', 'Keyboard-first task outliner with AI breakdown and Right-Now suggestion.', false, { isLab: true }),
+      T('tasksAutoCapitalize', 'Auto-capitalize task titles', 'Capitalize the first word and the start of each sentence as you type — skips URLs, file paths, and abbreviations.', true),
+      T('tasksCompactDensity', 'Compact density', 'Tighter row spacing for high task counts.', false),
+      T('tasksHideCompleted', 'Hide completed', 'Hide completed tasks by default.', false),
+      T('tasksShowCheckboxes', 'Show checkboxes', 'Show the checkbox on each task row.', true),
+      SEG('tasksQuickAddPosition', 'Quick add position', 'Where new quick-added tasks land.',
+        [{ value: 'top', label: 'Top' }, { value: 'bottom', label: 'Bottom' }], 'top'),
+      T('tasksRightNowAi', 'Right Now AI', 'AI picks the best task to do right now, based on your patterns.', true),
+      NUM('tasksRightNowCap', 'Right Now daily cap (USD)', 'Daily cost cap for Right Now AI.', 0.5, { min: 0 }),
+      T('tasksBreakdownNudges', 'Breakdown nudges', 'Suggest breaking down large tasks into steps.', false),
+      T('tasksInterviewEnabled', 'AI breakdown interview', 'When you accept a nudge, an AI interviews you to break down the task.', true),
+      T('tasksPlanMyDay', 'Plan My Day', 'A morning ritual: review priorities, pick today\'s focus.', false),
+      T('tasksCloseoutAutoOpen', 'Close-out ritual auto-open', 'Auto-open the evening close-out ritual at your daily journal time.', true),
+      T('tasksDelegationEnabled', 'Delegation to background agent', 'Hand tasks to a background agent that drafts them for review.', false, { isLab: true }),
+    ],
+    'Alarms & Pomodoro': [
+      T('alarmsEnabled', 'Enable Alarms', 'Schedule, repeat, and assertively ring alarms across Omniscio.', false),
+      SEL('alarmsDefaultAssertiveness', 'Default alarm assertiveness',
+        'How alarms surface when they fire.',
+        [{ value: 'modal', label: 'Modal (blocks the app)' }, { value: 'banner', label: 'Banner (with sound)' }, { value: 'silent-banner', label: 'Silent banner' }], 'modal'),
+      SEL('alarmsDefaultSound', 'Default alarm sound', 'Sound for new alarms.',
+        ['mission-alert', 'chime', 'soft-bell', 'attention'], 'mission-alert'),
+      SEL('alarmsDefaultSnooze', 'Default snooze (minutes)', 'Default snooze duration when you tap Snooze.',
+        ['5', '9', '15', '30'], '9'),
+      NUM('alarmsMaxRinging', 'Max ringing (minutes)', 'How long an alarm will keep ringing before auto-stopping.', 15, { min: 1, max: 60 }),
+      T('alarmsPierceFocusMode', 'Pierce Focus Mode', 'Alarms ring even when Focus Mode is on.', true),
+      T('alarmsBringToForeground', 'Bring to foreground', 'Focus the app when an alarm fires.', true),
+      HDR('Pomodoro'),
+      T('pomodoroAutoEnableFocus', 'Auto-enable Focus Mode during Pomodoro', 'Turn on Focus Mode during a Pomodoro session, back off after.', true),
+      T('pomodoroScheduleEnabled', 'Show Pomodoro schedule in inbox', 'Post Pomodoro phase transitions to the inbox.', true),
+    ],
+    'Habits': [
+      T('habitsEnabled', 'Enable Habit Tracker', 'Personal habit / daily-routine tracker with categories, calendar grid, streaks, and trends.', false, { isLab: true }),
+      T('habitsReminders', 'Habit reminders', 'Daily reminder nudges for habits.', true),
+    ],
+    'Journal': [
+      T('journalEnabled', 'Enable Journal', 'Freeform writing plus guided AI reflection modes (gratitude, daily reflection, problem-solving).', false, { isLab: true }),
+    ],
+    'Coffee': [
+      T('cofferEnabled', 'Enable Coffee (personal finance)', 'A local personal-finance tracker — accounts, transactions, categorization, budgets, net worth.', false, { isLab: true }),
+      SEG('cofferBudgetMode', 'Budget mode', 'Classic tracking vs YNAB-style envelope budgeting. Switching never deletes data.',
+        [{ value: 'tracking', label: 'Tracking' }, { value: 'envelope', label: 'Envelope' }], 'tracking'),
+      T('cofferQuotesEnabled', 'Fetch stock quotes (stooq.com)', 'Consent to fetching daily closing prices for your Investments view. Nothing about your balances is sent.', false),
+    ],
+    'Time Tracker': [
+      T('timeTrackerEnabled', 'Enable Time Tracker', 'Track time on projects, generate reports.', false, { isLab: true }),
+      T('timeTrackerAutoCapture', 'Auto-capture (proposes draft entries)', 'Local activity observer that proposes draft time entries. Captured activity never leaves the machine. Off by default.', false),
+      NUM('timeTrackerIdleMinutes', 'Auto-capture idle threshold (minutes)', 'Gap of no activity that closes an activity block.', 5, { min: 1, max: 60 }),
+      T('timeTrackerAutoCaptureTitles', 'Also record window titles', 'Escalation: capture the active window title (else the app/executable name only). Off by default.', false),
+    ],
+    'PM Boards': [
+      T('missionControlEnabled', 'Enable Mission Control (native PM boards)', 'The built-in project-management board — items, columns, sprints, agent-linked tasks.', false, { isLab: true }),
+      SEL('pmColorMode', 'PM color mode', 'Light/dark for PM only.',
+        [{ value: 'system', label: 'System' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }], 'system'),
+      SEL('pmSetupPreset', 'Setup preset', 'Pre-configured board template.',
+        ['tasks', 'projects', 'operations', 'first-agent-board', 'trello', 'jira', 'asana', 'linear', 'notion', 'clickup', 'airtable', 'engineering-linear', 'engineering-jira'], 'projects'),
+      T('pmInboxEnabled', 'PM inbox items', 'Route PM events into the unified inbox.', true),
+      T('pmInboxDigestMode', 'Digest mode (bundle PM events)', 'Instead of per-event inbox rows, get one PM digest.', false),
+      T('pmInboxQuietHoursEnabled', 'Quiet hours', 'Suppress PM inbox items during specified hours.', false),
+      TXT('pmInboxQuietStart', 'Quiet hours start', 'Start of quiet window (HH:MM).', '22:00'),
+      TXT('pmInboxQuietEnd', 'Quiet hours end', 'End of quiet window (HH:MM).', '7:00'),
+      T('pmCalendarOverlay', 'Calendar overlay', 'Show PM due dates and sprint timelines on your calendar.', true),
+      HDR('Board integrations'),
+      T('trelloEnabled', 'Trello', 'View and manage Trello boards.', false),
+      T('jiraBoardEnabled', 'Jira', 'View and work Jira boards.', false),
+      TXT('jiraSiteUrl', 'Jira site URL', 'Your Atlassian site.', '', { placeholder: 'https://your-org.atlassian.net' }),
+      TXT('jiraEmail', 'Jira email', 'Your Atlassian email for API auth.', ''),
+      T('linearBoardEnabled', 'Linear', 'View and work Linear teams.', false),
+      T('asanaBoardEnabled', 'Asana', 'View and work Asana projects.', false),
+      T('notionBoardEnabled', 'Notion', 'View and work Notion databases.', false),
+      T('clickupEnabled', 'ClickUp', 'View and manage ClickUp tasks.', false),
+      T('airtableEnabled', 'Airtable', 'View and manage Airtable bases.', false),
+      T('mondayCloudEnabled', 'Monday.com', 'View and work Monday.com boards.', false),
+      T('ollertEnabled', 'Ollert', 'Native Kanban issue tracker.', false, { isLab: true }),
+      T('arijEnabled', 'Arij', 'Native Jira-style issue tracker with agent-linked issues.', false, { isLab: true }),
+    ],
+    'Team Chat': [
+      T('teamChatEnabled', 'Enable Team Chat', 'Built-in team chat (channels + DMs) for your company, delivered in real time via the cloud.', false, { isLab: true }),
+      T('teamChatShowDmPhotos', 'Show DM profile photos', 'Show teammates\' profile photos next to their names in the DM list.', true),
+      SEL('teamChatScreenShareFps', 'Screen share FPS', 'Frame rate for screen sharing in calls.',
+        ['5', '15', '30'], '15'),
+      SEL('teamChatVideoQuality', 'Video quality', 'Outgoing camera quality for video calls.',
+        [{ value: 'auto', label: 'Auto' }, { value: '360p', label: '360p' }, { value: '720p', label: '720p' }, { value: '1080p', label: '1080p' }], 'auto'),
+      T('warnInternalLinksInTeamChat', 'Warn on internal-only links', 'Warn before sending a link that only works inside Omniscio to teammates.', true),
+      T('channelInvitationsEnabled', 'Channel invitations', 'Invite workspace members to specific channels with per-channel roles.', false),
+      T('videoCallsEnabled', 'Voice & video calling', 'Voice and video calling in Team Chat via LiveKit Cloud.', false, { isLab: true }),
+      T('slackImportEnabled', 'Slack import wizard', 'Import channels, messages, threads, reactions, and pins from a Slack workspace.', false, { isLab: true }),
+      T('discordImportEnabled', 'Discord import wizard', 'Import from a Discord server.', false, { isLab: true }),
+    ],
+    'Supermail': [
+      T('supermailEnabled', 'Enable Supermail', 'Fast, keyboard-first email client (Superhuman-style) built into Omniscio.', false, { isLab: true }),
+      T('supermailEmailsInInbox', 'Route Supermail into unified inbox', 'Add Supermail unread emails to the main inbox.', false),
+      SEG('supermailDensity', 'List density', 'Row density in the thread list.',
+        [{ value: 'compact', label: 'Compact' }, { value: 'comfortable', label: 'Comfortable' }, { value: 'spacious', label: 'Spacious' }], 'comfortable'),
+      SEG('supermailReadingLayout', 'Reading layout', 'Column style for the reading pane.',
+        [{ value: 'standard', label: 'Standard' }, { value: 'centered', label: 'Centered' }, { value: 'editorial', label: 'Editorial' }], 'standard'),
+      T('supermailReadingPane', 'Reading pane visible', 'Show a two-pane split with a reading pane. Off = single-column list.', true),
+      T('supermailContactPane', 'Contact pane visible', 'Show the contact rail (photo, role, recent) beside an open thread.', false),
+      T('supermailLeftHandedNav', 'Left-handed navigation', 'W/S for up/down (mirrors K/J).', false),
+      T('supermailHoverAct', 'Act on hover with keyboard', 'Moving the mouse onto a row moves the keyboard cursor to it, so one-key shortcuts act on whatever\'s under the pointer.', true),
+      T('supermailSplitInbox', 'Split Inbox', 'Split the inbox into configured lanes with a tab strip.', false),
+      T('supermailSubjectWarning', 'Warn on empty subject', '"Send without a subject?" confirmation on empty-subject emails.', true),
+      T('supermailUndoToast', 'Show Undo toast', 'Bottom-left snackbar after triage actions (Done, Snooze, Trash).', true),
+      T('supermailRowHoverActions', 'Row hover actions', 'Show Mark Done and Remind Me buttons on the right of each row on hover.', true),
+      HDR('Supermail AI'),
+      T('supermailAiSummary', '"Catch me up" AI summary', 'AI-summarize a Supermail thread on demand. Off by default.', false, { isLab: true }),
+      SEG('supermailAiSummaryTrigger', 'Summary trigger', 'How Catch-me-up fires.',
+        [{ value: 'manual', label: 'Manual (button)' }, { value: 'auto', label: 'Auto (on open)' }], 'manual'),
+      SEL('supermailAiSummaryModel', 'Summary model', 'Model for the Catch-me-up summary.',
+        ['Automatic', 'openai/gpt-5.6-luna', 'claude-haiku-4-5', 'claude-sonnet-4-5'], 'Automatic'),
+      T('supermailAiFilter', 'AI Filter (triage on arrival)', 'AI reads each new email and triages against a plain-language instruction — keep / archive / label / mark read / star. Starts in preview mode. Cost-capped.', false, { isLab: true }),
+      T('supermailVideoSummaries', 'Auto-summarize Loom/Vimeo links', 'AI summary card for Loom/Vimeo links in messages.', false, { isLab: true }),
+      HDR('Contact groups & signature'),
+      T('supermailContactGroupsEnabled', 'Contact groups', 'Named groups of people you can drop into a recipient field. Reads Google Contacts groups (read-only). Off by default.', false, { isLab: true }),
+      TXT('supermailSignature', 'Signature', 'Appended to every Supermail message you send.', '', { long: true }),
+    ],
+    'Utility Apps': [
+      T('fileConverterEnabled', 'File Converter', 'A standalone file converter — drag or pick a file, choose a target format (documents, images, audio/video). Free, on-device.', false, { isLab: true }),
+      T('webMediaDownloadEnabled', 'Web media download tab', 'Enables the File Converter\'s "Download from web" tab (YouTube, Vimeo, direct links). Desktop-only.', false, { isLab: true }),
+      T('flowchartEnabled', 'Flowchart Editor', 'Visual flowchart editor with shapes, connectors, swimlanes, and auto-layout.', false, { isLab: true }),
+      T('whiteboardEnabled', 'Whiteboard', 'Freeform Excalidraw whiteboard.', false, { isLab: true }),
+      T('decksEnabled', 'Decks (AI slide builder)', 'AI-generated presentations with themes and context assembly.', false, { isLab: true }),
+      T('typingTutorEnabled', 'Typing Tutor', 'Adaptive touch-typing tutor — Learn / Drill / Challenge modes with XP, streaks, and achievements. Desktop only.', false, { isLab: true }),
+      T('voiceprintStudioSidebarEnabled', 'Voiceprint Studio', 'Builds an email style guide in your writing voice (not audio). Tag your Sent mail, watch the AI re-draft, judge blind.', false, { isLab: true }),
+      T('presentationModeEnabled', 'Presentation Mode', 'Recording-safe / demo mode — hides everything private except items you explicitly reveal.', false, { isLab: true }),
+      T('aiWriterEnabled', 'AI Writer', 'A standalone writing editor with AI editing, options, autocomplete, and a chat assistant.', false, { isLab: true }),
+    ],
+  },
+};
+
+// ============ INTEGRATIONS ============
+SECTIONS.integrations = {
+  id: 'integrations', icon: 'link', label: 'Integrations',
+  description: 'External services Omniscio talks to',
+  innerTabs: ['Communication', 'Storage', 'Calendar & Meetings', 'Email Intake', 'News & RSS', 'Cloud & MCPs'],
+  tabs: {
+    'Communication': [
+      T('gmailIntegration', 'Gmail', 'Show Gmail in the sidebar for reading and sending email.', false),
+      T('gmailAutoFocusReply', 'Auto-focus reply box', 'Place cursor in the reply textarea automatically when you open an email. Off (Superhuman/Gmail-style) keeps focus on the message body so triage shortcuts work.', false),
+      T('gmailAutoMarkRead', 'Auto-mark as read', 'Automatically mark threads as read when you open them.', true),
+      T('gmailInboxZeroCelebration', 'Inbox Zero celebration', 'Show a brief animation when you clear all emails from your inbox.', true),
+      NUM('gmailThreadsPerPage', 'Threads per page', 'Number of email threads to load at a time.', 20, { min: 1, max: 100 }),
+      T('classicEmailCleanupLayout', 'Classic Email Cleanup layout', 'Use the original flat sender list for Email Cleanup instead of the AI-guided walkthrough.', false),
+      HDR('SMS'),
+      T('smsIntegration', 'SMS integration', 'Send and receive text messages.', false),
+      SEG('smsProvider', 'SMS provider', 'Pushbullet routes texts through Pushbullet\'s cloud. Native (my phone) sends and receives over your own phone\'s real SIM via a self-hosted gateway app — no third-party cloud.',
+        [{ value: 'pushbullet', label: 'Pushbullet' }, { value: 'native', label: 'Native (my phone)' }], 'pushbullet'),
+      T('smsOfflineAlert', 'Alert me when SMS goes offline', 'Raise an inbox alert when SMS is on but not working — a missing/expired Pushbullet token or a sustained disconnect.', true),
+      HDR('Slack'),
+      T('slackEnabled', 'Slack workspace', 'Connect a Slack workspace.', false),
+      T('slackPersonalEnabled', 'Slack personal', 'Connect a personal Slack account for DMs and mentions.', false),
+      HDR('Telegram'),
+      T('telegramEnabled', 'Telegram', 'Connect a Telegram account via MTProto.', false),
+      HDR('Other'),
+      T('webhookIntegration', 'Webhook integration', 'Receive messages from external services like CI/CD pipelines, monitoring tools, or custom apps by giving them a URL to send data to.', false),
+      T('supportChat', 'Support Chat', 'Show the support chat icon in the toolbar.', true),
+      TXT('supportChatName', 'Support Chat display name', 'Name shown on your support chat messages.', ''),
+    ],
+    'Storage': [
+      T('driveIntegration', 'Google Drive', 'Browse, upload, and manage Google Drive files from the sidebar.', false),
+      T('autoImportGoogleDocUrls', 'Auto-import pasted Google Doc URLs', 'When you paste a Google Doc or Slides URL into chat, fetch its contents instead of pasting the URL as text. Hold Shift while pasting to bypass.', false),
+      T('sheetsIntegration', 'Google Sheets', 'Browse and edit spreadsheets from the sidebar.', false),
+      T('dropboxIntegration', 'Dropbox', 'Browse, upload, and manage Dropbox files from the sidebar.', false),
+      T('onedriveIntegration', 'OneDrive', 'Browse, upload, and manage your Microsoft OneDrive files from the sidebar.', false),
+    ],
+    'Calendar & Meetings': [
+      T('calendarIntegration', 'Google Calendar', 'Show upcoming calendar events and get reminders before meetings.', false),
+      T('meetingRooms', 'Meeting Rooms launcher', 'Show Meeting Rooms in the sidebar and enable the Ctrl+Shift+Z palette shortcut. Your saved rooms are preserved when disabled.', false),
+      HDR('Microsoft Teams'),
+      T('teamsIntegration', 'Microsoft Teams', 'Connect your Microsoft account to see your Teams meetings — synced from Microsoft Graph. Off by default.', false),
+      NUM('teamsSyncInterval', 'Teams sync interval (minutes)', 'How often Omniscio re-syncs your Teams calendar in the background.', 15, { min: 5, max: 1440 }),
+      NUM('teamsSyncWindow', 'Teams sync window (days)', 'How large a window of meetings to keep in sync (symmetric, centered on today).', 14, { min: 1, max: 90 }),
+      HDR('Zoom, Meet, Granola'),
+      T('zoomApi', 'Zoom API', 'Connect your Zoom account to see meetings, recordings, and transcripts.', false),
+      NUM('zoomSyncInterval', 'Zoom sync interval (minutes)', 'How often to re-sync from Zoom.', 15, { min: 5, max: 120 }),
+      T('googleMeet', 'Google Meet', 'Pull your Google Meet history, cloud recordings, speaker-attributed transcripts, and participant lists. Requires Google Workspace Business Standard or higher.', false),
+      T('granolaEnabled', 'Granola', 'Browse your Granola meeting notes and use a transcript as context for a new Claude session.', false),
+      SEG('granolaAuth', 'Granola auth', 'Sign in with your Granola account (free plan) or paste an API key.',
+        [{ value: 'localSession', label: 'Desktop sign-in' }, { value: 'apiKey', label: 'API key' }], 'apiKey'),
+    ],
+    'Email Intake': [
+      T('blockRemoteImages', 'Block remote images in emails', 'Stop email senders from loading external images when you open a message. Remote images quietly report your IP address and that you opened the email back to the sender; blocking them keeps that private.', false),
+      HDR('Inbound routing'),
+      T('emailInboundEnabled', 'Email inbound', 'Route inbound emails matching certain rules into Omniscio (starts sessions, adds inbox items).', false),
+      TXT('emailInboundInbox', 'Inbound Gmail inbox id', 'Which Gmail account/label to watch for inbound routing.', ''),
+      { type: 'text', id: 'emailInboundPrescreen', label: 'Inbound pre-screen prompt', desc: 'Optional instruction that pre-screens each inbound email before it starts a session.', default: '', long: true, placeholder: 'e.g. Only route emails from customers with subject containing [BUG] or [FR]' },
+      HDR('Email summarizer'),
+      T('emailSummarizerEnabled', 'Email summarizer', 'Enable the email summarizer (used by the Daily Digest).', false),
+      T('emailSummarizerGmail', 'Summarize Gmail threads', 'Summarize Gmail threads for the Daily Digest.', false),
+      T('emailSummarizerArchive', 'Archive after summarizing', 'Archive threads after they\'ve been summarized.', false),
+      NUM('emailSummarizerDailyCap', 'Summarizer daily cost cap (USD)', 'Total daily spend cap for the summarizer.', 1, { min: 0.1, max: 20 }),
+      SEL('emailSummarizerModel', 'Summarizer model', 'Which model to use for email summarization.',
+        ['openai/gpt-5.6-luna', 'claude-haiku-4-5', 'claude-sonnet-4-5', 'openrouter/auto'], 'openai/gpt-5.6-luna'),
+      HDR('Quick Email'),
+      T('quickEmailEnabled', 'Quick Email composer', 'Enable the standalone Quick Email composer (Ctrl+Shift+M by default).', false),
+      T('quickEmailHotkeys', 'Quick Email hotkeys', 'Enable per-recipient hotkeys so you can send an email to a saved recipient with one keypress.', false),
+      T('quickEmailShowSubject', 'Show subject line by default', 'Always show the subject field. Off = subject is hidden until you type "//".', false),
+      TXT('quickEmailSignature', 'Quick Email signature', 'Optional signature appended to every Quick Email you send.', '', { long: true }),
+      NUM('quickEmailUndoSeconds', 'Undo window (seconds)', 'How long you have to hit Undo after sending a Quick Email.', 10, { min: 1, max: 30 }),
+    ],
+    'News & RSS': [
+      T('rssEnabled', 'RSS reader', 'Enable the built-in RSS reader.', false),
+      T('rssDigestEnabled', 'RSS digest', 'Get a daily digest of your RSS feeds in the inbox.', false),
+      TXT('rssDigestInterests', 'Digest interests (comma-separated)', 'Optional keywords to prioritize in the digest.', '', { long: true }),
+      TXT('rssDigestTime', 'Digest time', 'When the digest posts each day (HH:MM).', '7:00'),
+      NUM('rssRetentionDays', 'Article retention (days)', 'How long to keep read articles.', 90, { min: 7, max: 730 }),
+    ],
+    'Cloud & MCPs': [
+      T('zapierIntegration', 'Zapier', 'Connect your Claude sessions to 8,000+ apps via Zapier. Create your MCP server at mcp.zapier.app, then paste the server URL below.', false),
+      TXT('zapierMcpUrl', 'Zapier MCP URL', 'Server URL from mcp.zapier.app.', '', { mono: true, placeholder: 'https://mcp.zapier.app/...' }),
+      T('canvaIntegration', 'Canva', 'Connect your Claude sessions to Canva for design creation, management, and export.', false),
+      T('mobbinMcpEnabled', 'Mobbin MCP', 'Enable Mobbin design references in agent tools.', false),
+      T('playwrightMcpEnabled', 'Playwright MCP', 'Enable Playwright browser control for agents.', true),
+      T('googleWorkspaceMcpEnabled', 'Google Workspace MCP', 'Enable Google Docs / Sheets / Slides tools for agents.', false),
+      T('phoneControlEnabled', 'Phone control (mobile-mcp)', 'In-development: agents drive an Android device via adb — tap, swipe, type, screenshot, install apps.', false, { isLab: true }),
+    ],
+  },
+};
+
+// ============ AGENT PERMISSIONS ============
+SECTIONS['agent-permissions'] = {
+  id: 'agent-permissions', icon: 'shield', label: 'Agent Permissions',
+  description: 'What agents may do on their own',
+  innerTabs: ['Permission Level', 'Agent Limits', 'CLI Approvals', 'Git Guardrails', 'Agent Firewall'],
+  tabs: {
+    'Permission Level': [
+      {
+        type: 'radio', id: 'agentPermissionLevel', label: 'Agent Permission Level',
+        desc: 'How much a Claude agent can do on its own before Omniscio stops to ask you. Built-in protection for sensitive files (SSH keys, credentials) always applies regardless.',
+        options: [
+          { value: 'read_only', label: 'Read-only', desc: 'The agent can read files but cannot modify anything.' },
+          { value: 'guarded', label: 'Guarded', desc: 'The agent asks before writing, running commands, or making changes.' },
+          { value: 'autonomous', label: 'Autonomous', desc: 'The agent works freely on typical tasks; only asks for destructive actions.' },
+          { value: 'full', label: 'Full', desc: 'The agent has full access. Only asks for things that would harm your system.' },
+        ],
+        default: 'full',
+      },
+      T('autoApproveConfigWrites', 'Auto-approve config file writes', 'Automatically approve when Claude wants to modify its own config files (.claude/, CLAUDE.md).', true),
+      T('autoApprovePlans', 'Auto-approve plans', 'When Claude proposes a plan before writing code, approve it automatically instead of asking you first.', true),
+    ],
+    'Agent Limits': [
+      NUM('agentMaxConcurrent', 'Max concurrent agent-driven sessions', 'Cap on how many sessions external scripts can have running at once.', 3, { min: 0, max: 10 }),
+      NUM('agentMaxDollarsPerSession', 'Max dollars per agent-driven session', 'Hard cap on spend per session spawned from the CLI.', 1, { min: 0, max: 20 }),
+      NUM('agentMaxTurnsPerSession', 'Max turns per agent-driven session', 'Hard cap on turns per session spawned from the CLI.', 20, { min: 0, max: 200 }),
+      T('requireSourceSession', 'Require a source session for CLI spawns', 'Rejects command-line spawns unless the caller says which session requested it. Keeps every spawned session traceable to its origin.', true),
+    ],
+    'CLI Approvals': [
+      INFO('CLI approvals', 'When an external script or agent tries to take one of the actions below via the local CLI, Omniscio asks you to approve it first. Turn off to allow the action without asking.'),
+      { type: 'cli-group', title: 'Session control', items: [
+        { id: 'appSessionRerun', label: 'Session re-run', desc: 'Re-running from a message forks a new Claude session (costs money).' },
+        { id: 'appAiSessionSpawn', label: 'AI session spawn', desc: 'A separate script spawns an AI session on your behalf.' },
+        { id: 'appSettings', label: 'Settings changes', desc: 'Changing an app setting via the CLI.' },
+      ]},
+      { type: 'cli-group', title: 'Communication (send actions)', items: [
+        { id: 'appGmailSend', label: 'Gmail send', desc: 'Sending, replying, or forwarding an email sends real email.' },
+        { id: 'appSmsSend', label: 'SMS send', desc: 'Sending a text sends a real SMS (counts against your monthly limit).' },
+        { id: 'appTelegramSend', label: 'Telegram send', desc: 'Sending, editing, deleting, or forwarding a Telegram message.' },
+        { id: 'appSupermailSend', label: 'Supermail send', desc: 'Sending or replying via Supermail sends real email.' },
+        { id: 'appShareSend', label: 'Share send', desc: 'Delivering a share link via email/SMS/Slack.' },
+      ]},
+      { type: 'cli-group', title: 'Content & knowledge', items: [
+        { id: 'appKmsDelete', label: 'KMS delete', desc: 'Deleting a Vault note, tag, or image. Notes move to the vault trash.' },
+        { id: 'appKmsImage', label: 'KMS image analysis', desc: 'Analyzing Vault images calls the paid Anthropic vision API.' },
+        { id: 'appKmsSummary', label: 'KMS summary generation', desc: 'Generating or bulk-seeding note summaries calls the paid API.' },
+        { id: 'appTasksAi', label: 'Tasks V2 AI actions', desc: 'Ranking, daily check-ins, breakdowns, task agents — all call/spawn paid Claude.' },
+        { id: 'appMeetingsAi', label: 'Meetings AI enhance', desc: 'AI-enhancing a meeting note calls the paid API.' },
+        { id: 'appCaptureAi', label: 'Screen capture AI', desc: 'Auto-titling a snip or summarizing a recording calls the paid API.' },
+        { id: 'appAiCoaching', label: 'AI Coaching', desc: 'Coaching artifact edits and interviews (an interview spawns Claude).' },
+      ]},
+      { type: 'cli-group', title: 'Automation', items: [
+        { id: 'appRecipeRun', label: 'Recipe run', desc: 'Running a recipe spawns a real Claude session.' },
+        { id: 'appNightyTidy', label: 'Nighty Tidy run', desc: 'Running an audit spawns a real Claude session.' },
+        { id: 'appDrip', label: 'Drip campaigns', desc: 'Drip campaigns and their folder/book sources.' },
+        { id: 'appIntake', label: 'Intake sources', desc: 'Enabling a bug-intake source arms a recurring paid poll.' },
+        { id: 'appAwayMode', label: 'Away Mode', desc: 'Creating, editing, or deleting auto-run rules.' },
+      ]},
+      { type: 'cli-group', title: 'Project management', items: [
+        { id: 'appProjectDelete', label: 'Project delete', desc: 'Soft-delete a project (recoverable) or a sidebar group.' },
+        { id: 'appProjectEdits', label: 'Project edits', desc: 'Bug-intake settings and project doc uploads/deletes.' },
+        { id: 'appTags', label: 'Tags', desc: 'Creating, renaming, or deleting tags in the library.' },
+        { id: 'appPluginToggle', label: 'Plugin toggle', desc: 'Installing or enabling a plugin activates its code.' },
+        { id: 'appAhkManager', label: 'AHK Manager', desc: 'AutoHotkey Manager entry changes (they run as code).' },
+      ]},
+      { type: 'cli-group', title: 'Agent-initiated app control (from CLI)', items: [
+        { id: 'ctlAgentForeground', label: 'Let agents bring Omniscio to the front', desc: 'When OFF (default), agents can\'t pop Omniscio to the front while you\'re in another app.' },
+        { id: 'ctlAgentSwitch', label: 'Let agents switch your view directly', desc: 'When OFF (default), agents get a click-to-go toast instead of moving you.' },
+        { id: 'ctlAgentRestart', label: 'Let agents restart the app', desc: 'When OFF (default), the CLI restart route is disabled.' },
+        { id: 'ctlAgentSpawn', label: 'Let agents spawn sessions with their own token', desc: 'When OFF (default), spawns using agent-scoped tokens are rejected.' },
+        { id: 'ctlAgentTeamChat', label: 'Let agents write to Team Chat with their own token', desc: 'When OFF (default), Team Chat writes from agent-scoped tokens are rejected.' },
+        { id: 'ctlSelfArchive', label: 'Let finished sessions archive themselves without approval', desc: 'When ON, a session that\'s finished can archive itself immediately.' },
+      ]},
+    ],
+    'Git Guardrails': [
+      T('gitGuardrails', 'Git guardrails', 'Omniscio-enforced git safety for agent sessions — blocks committing/pushing to a protected branch, destructive git stash, and edits while on a protected branch.', true),
+      SEL('gitGuardrailsLevel', 'Enforcement level',
+        'How guardrail violations are handled.',
+        [{ value: 'advisory', label: 'Advisory (warn only)' }, { value: 'required', label: 'Required (block)' }], 'required'),
+      TXT('protectedBranches', 'Protected branches', 'Comma-separated list of branches that cannot be pushed or committed to.', 'master, main'),
+      T('readyTagGate', 'Ready-tag gate', 'Only branches tagged "ready-to-merge" can be merged. Adds a human checkpoint before landing.', false),
+    ],
+    'Agent Firewall': [
+      T('agentFirewall', 'Agent firewall', 'Screen content tools return (files, web pages, command output) for prompt injection before an agent trusts it.', false, { isLab: true }),
+      SEL('agentFirewallLevel', 'Enforcement level',
+        'How firewall flags are handled.',
+        [{ value: 'advisory', label: 'Advisory (warn agent only)' }, { value: 'ask', label: 'Ask (warn + inbox alert)' }, { value: 'enforce', label: 'Enforce (block)' }], 'ask'),
+    ],
+  },
+};
+
+// ============ AUTOMATIONS ============
+SECTIONS.automations = {
+  id: 'automations', icon: 'zap', label: 'Automations',
+  description: 'Recipes, rules, scheduled runs',
+  innerTabs: ['Recipes', 'Cron', 'Away Mode', 'Nighty Tidy', 'PR Merge Queue'],
+  tabs: {
+    'Recipes': [
+      T('enableRecipes', 'Enable recipes', 'Master switch for user recipes.', true),
+      NUM('recipeApprovalTimeoutDays', 'Recipe approval timeout (days)', 'Days a pending recipe run waits for your approval before expiring.', 7, { min: 1, max: 90 }),
+      T('recipeConcurrencyWarning', 'Warn on high recipe concurrency', 'Warn when many recipe sessions would spawn simultaneously.', true),
+      T('silenceRecipeStepsOnSuccess', 'Silence recipe steps on success', 'Suppress per-step notifications when the whole recipe completes successfully.', true),
+      T('showRecipeLaneSessions', 'Show recipe-lane sessions', 'Show sessions spawned by recipes in the main session list (not just the recipe surface).', false),
+      NUM('recipeDefaultCostCap', 'Default recipe cost cap (USD)', 'Default hard spend cap for a recipe run when it doesn\'t declare its own.', 25, { min: 0, max: 1000 }),
+    ],
+    'Cron': [
+      T('enableCronJobs', 'Enable cron jobs', 'Master switch for scheduled cron jobs (recurring sessions).', true),
+      { type: 'action', label: 'Open Cron Jobs manager' },
+      INFO('Cron failure alerts', 'When a scheduled cron job fails, an inbox alert is raised. Configure this in Alerts & Inbox → Specific Alerts.'),
+    ],
+    'Away Mode': [
+      T('autoRunEnabled', 'Away Mode', 'Automatically fires your away-mode rules against sessions that need you, so Omniscio keeps working while you are away. Billable actions (auto-reply, start-session) are spend-capped per rule per day.', false),
+      T('autoRespondPreviewBeforeSend', 'Preview AI auto-replies before sending', 'An AI-written auto-reply from a channel automation is NOT sent straight to the conversation — it waits in your inbox as an approve/reject card. Closes the risk that a malicious message tricks the AI into replying with something you didn\'t mean.', true),
+      T('automationsEnabled', 'Away-mode automations engine', 'Master switch for the away-mode engine.', false),
+    ],
+    'Nighty Tidy': [
+      INFO('Nighty Tidy', 'Recurring codebase audit across your repos — runs quietly overnight, opens PRs for confirmed improvements.'),
+      NUM('nightyTidyCostCap', 'Cost cap (USD)', 'Total daily spend cap across all Nighty Tidy audits.', 30, { min: 0, max: 1000 }),
+      NUM('nightyTidyAuditCount', 'Nightly audit count limit', 'Cap on how many audits can run per night. 0 = unlimited.', 0, { min: 0, max: 500 }),
+      NUM('nightyTidyConcurrency', 'Concurrency cap', 'Max concurrent Nighty Tidy audit sessions.', 8, { min: 1, max: 50 }),
+    ],
+    'PR Merge Queue': [
+      T('prMergeQueueEnabled', 'PR Merge Queue', 'Enable the PR merge queue integration in the sidebar and toolbar.', false),
+      T('prMergeQueueAutoMerge', 'Auto-merge daemon', 'When on AND a repo\'s trust level is "autonomous", auto-merge fast-lane PRs without human approval.', false),
+      T('prMergeQueueDryRun', 'Dry-run mode', 'Log what the daemon would auto-merge each tick, without actually spawning sessions. Preview before going live.', false),
+      T('prMergeQueueAiSummaries', 'AI one-line summaries for each PR', 'Generate a plain-English one-sentence summary of each open PR during refresh.', true),
+      NUM('prMergeQueueDailyBudget', 'Daily-spend budget (USD)', 'Daily cap for daemon-initiated merge sessions. 0 = no cap.', 5, { min: 0, max: 100 }),
+      NUM('prMergeQueuePollMinutes', 'Poll interval (minutes)', 'How often the daemon checks for merge-ready PRs.', 10, { min: 1, max: 120 }),
+    ],
+  },
+};
+
+// ============ SESSIONS ============
+SECTIONS.sessions = {
+  id: 'sessions', icon: 'play', label: 'Sessions',
+  description: 'How your agent sessions run',
+  innerTabs: ['Behavior', 'Display', 'Waiting & Auto-Flow', 'Cost & Context', 'Custom Render Rules'],
+  tabs: {
+    'Behavior': [
+      T('autoContinue', 'Auto-continue mid-task', 'Automatically nudges the agent to keep going when it pauses mid-task without a question. Prevents unnecessary inbox interruptions during long jobs.', false),
+      T('autoRecover', 'Auto-recover when out of context', 'When a session fills its context window and stops mid-task, Omniscio automatically frees space and continues it.', true),
+      T('breakReadLoops', 'Break stuck read-loops', 'When an agent gets stuck re-reading the same unchanged file, Omniscio breaks the loop and re-launches it.', true),
+      T('keepRelaunching', 'Keep relaunching a session until it\'s back', 'When a running session fails to launch because the machine is momentarily overloaded, keep retrying with a growing gap between tries — instead of giving up after a few attempts.', true),
+      T('autoResumeOnRestart', 'Auto-resume sessions on restart', 'Automatically restart sessions that were active when the app was closed or crashed. Running sessions get a continue nudge; waiting sessions are restored.', true),
+      T('autoFocusInput', 'Auto-focus input on session switch', 'Automatically place cursor in the text box when switching sessions. When off, press R to focus the input (Gmail-style).', false),
+      T('composerListContinuation', 'Composer list continuation', 'Pressing the newline key on a bullet or numbered list line auto-inserts the next marker. Empty items exit the list.', true),
+      T('skillSlashAutocomplete', 'Skill slash autocomplete', 'Typing a leading "/" in the message composer opens an inline menu of installed skills that filters as you type.', true),
+      T('capsLockSend', 'Send on Caps Lock', 'A reachable send key for one-handed layout — press Caps Lock to send, exactly like Enter.', false),
+      T('redactApiKeys', 'Redact API keys in chat', 'Replaces API keys and secrets you paste into a chat with a placeholder before the message is saved, so your keys aren\'t stored in plain text.', true),
+      {
+        type: 'radio', id: 'sessionNaming', label: 'Session naming',
+        desc: 'How new sessions are named.',
+        options: [
+          { value: 'ai_title', label: 'AI-generated title', desc: 'AI generates a short title from your first message.' },
+          { value: 'first_prompt', label: 'Abbreviate first message', desc: 'Session title is the first ~60 characters of your prompt.' },
+          { value: 'session_number', label: 'Keep session number', desc: 'Sessions stay named Session 1, Session 2, etc.' },
+        ],
+        default: 'ai_title',
+      },
+      {
+        type: 'radio', id: 'submitKey', label: 'Submit key',
+        desc: 'Which key sends your message in the composer.',
+        options: [
+          { value: 'enter', label: 'Enter to send', desc: 'Press Enter to send, Shift+Enter for new line.' },
+          { value: 'ctrl_enter', label: 'Ctrl+Enter to send', desc: 'Press Ctrl+Enter to send, Enter for new line.' },
+        ],
+        default: 'enter',
+      },
+      NUM('stallThreshold', 'Stall threshold (seconds)', 'How long a session must be silent before it\'s flagged as stalled.', 900, { min: 30, max: 3600 }),
+      NUM('maxSessionsPerProject', 'Max sessions per project', 'Cap on how many sessions can exist in a single project. Old ones can be archived.', 1000, { min: 1, max: 1000 }),
+      T('handoffNotice', 'Session handoff notice', 'When a session crosses the token threshold below, offer to roll it over into a fresh session already caught up.', false),
+      NUM('handoffTokens', 'Handoff notice threshold (tokens)', 'Absolute context-in-use tokens at which the handoff notice fires. Default 150,000 (Anthropic\'s own compaction trigger).', 150000, { min: 20000 }),
+      T('sessionTags', 'Enable session tags', 'Tag sessions with custom labels for filtering and grouping.', false),
+    ],
+    'Display': [
+      T('hideAsides', 'Hide asides by default', 'Fold agent side-commentary (thinking, tool output) into a collapsed activity row by default.', false),
+      T('foldAutoWaitNotices', 'Fold repeated auto-wait notices', 'Fold repeated "Auto-wait timed out…" / "Wait timer reset…" rows into a single "Auto-waited N×" badge.', false),
+      T('hideAutoWaited', 'Hide auto-waited unless final', 'Collapse repeated auto-waited turns to a one-line marker, keeping only the latest visible.', false),
+      T('hideBackgroundAck', 'Hide background-ack turns', 'Collapse short "background acknowledgment" turns (like "Tests green, waiting on lint") to a one-line marker.', false),
+      T('showSubagentActivity', 'Show subagent activity', 'Show a chip when the agent spawns sub-agents (Task tool). Off by default so the surface stays opt-in.', false),
+      T('showEndedSessions', 'Show ended sessions', 'Keep ended sessions visible in the sidebar. Off = they\'re hidden.', true),
+      T('showSessionCloseBtn', 'Show session close button', 'Show the × close button in the session header. Off = close via Ctrl+W or middle-click only.', true),
+      T('showContextIndicator', 'Show session context indicator', 'Show the context-percent ring in the session header.', false),
+      T('showSessionVoiceBtn', 'Show session voice button', 'Show the voice/TTS speaker button in the session header. Requires TTS enabled.', false),
+      T('showComposerAttachBtn', 'Show composer attach button', 'Show the attach (paperclip) button in the chat composer.', true),
+      T('showComposerQuickReplies', 'Show composer quick-replies button', 'Show the quick-replies picker button in the chat composer.', true),
+      T('moreRepliesBelowIndicator', '"More replies below" indicator', 'Show a quiet pill when real agent replies sit below the viewport, hidden under trailing muted markers.', true),
+      T('isolatedComposer', 'Isolated composer (faster typing)', 'The chat composer owns its draft value locally so a keystroke re-renders only the textarea instead of the entire session panel.', true),
+    ],
+    'Waiting & Auto-Flow': [
+      INFO('Waiting flow', 'Controls what Omniscio does when the agent pauses for something (a build, tests, a long-running command) — before flipping the session to needs-you.'),
+      NUM('autoWaitMinutes', 'Auto-wait period (minutes)', 'How long AMC keeps a waiting session silently running before surfacing it to you.', 30, { min: 5, max: 240 }),
+      NUM('keepWaitingMinutes', 'Keep-waiting window (minutes)', 'How long one deliberate "Keep waiting" press re-arms the silent wait after a wait_timeout surfaced the session.', 60, { min: 5, max: 240 }),
+      T('autoNudge', 'Auto-nudge on waiting', 'A session that hits its auto-wait cap is automatically NUDGED (check-in prompt) instead of immediately surfacing to your inbox — up to 3 times, one auto-wait window apart.', false),
+      T('waitConfirm', 'Wait confirm on weak signals', 'A turn ending on ambiguous waiting language triggers ONE invisible confirmation. The agent disambiguates instead of flipping to needs-you.', false),
+      T('waitingDetector', 'Waiting detector', 'Scan the final agent message for high-confidence waiting language ("Waiting on lint", "Standing by") and suppress the needs-you flip for up to 30 minutes.', true),
+      T('waitingDetectorModel', 'Waiting detector: second-opinion model', 'A cheap model double-checks ambiguous cases before flipping to needs-you.', false),
+      T('waitingDetectorCorpus', 'Waiting detector: broader corpus (opt-in)', 'Match the FULL broad corpus (~40 patterns) — higher recall, but may occasionally misfire.', false),
+      T('inboxAutoCheckIn', 'Auto-check-in surfaced sessions', 'A session that has surfaced to your inbox and sat untouched for the multiple below is automatically checked in.', true),
+      NUM('inboxAutoCheckInMultiple', 'Check-in multiple', 'Multiple of the auto-wait window (e.g. 2 × 30 min = 60 min dwell before auto-check-in).', 2, { min: 1, max: 10 }),
+    ],
+    'Cost & Context': [
+      HDR('Per-session budget'),
+      NUM('budgetSoft', 'Per-session soft cap (USD)', 'Warn once when a session\'s spend crosses this.', 20, { min: 0, max: 10000 }),
+      NUM('budgetHard', 'Per-session hard cap (USD)', 'Stop a running session when spend crosses this.', 100, { min: 0, max: 10000 }),
+      HDR('Per-account daily budget', 'Applied ONLY to pay-per-use API-key sessions (never flat-fee subscription sessions).'),
+      NUM('dailyBudgetSoft', 'Daily soft cap (USD)', 'Warn once per session when the day\'s spend crosses this.', 10, { min: 0, max: 10000 }),
+      NUM('dailyBudgetHard', 'Daily hard cap (USD)', 'Stop running sessions AND block new spawns for the account once today crosses this.', 25, { min: 0, max: 10000 }),
+      HDR('Context warnings'),
+      T('contextWarning75', 'Warn at 75% context usage', 'Inline warning when a session\'s context window is 75% full.', true),
+      T('contextWarning90', 'Warn at 90% context usage', 'Inline warning when a session\'s context window is 90% full.', true),
+      NUM('contextWindowDepth', 'Context window depth (recent turns)', 'How many recent turns to consider when computing context usage.', 200, { min: 1, max: 500 }),
+    ],
+    'Custom Render Rules': [
+      T('customRenderRulesEnabled', 'Enable custom render rules', 'Your own regex rules that render matching text in messages as inline badges. Master switch — when off, your rules are preserved but nothing renders.', true),
+      INFO('Custom rules', 'Add a rule below to render matches from your messages as inline badges — a color, an optional icon, a label built from the match, and an optional clickable link. First match wins.'),
+      { type: 'action', label: '+ Add a render rule', icon: 'zap' },
+      INFO('Currently 0 rules', 'The rule list, drag-to-reorder, and preview will render here. In this prototype the interaction is stubbed.'),
+    ],
+  },
+};
+
+// ============ AI & ACCOUNTS ============
+SECTIONS['ai-accounts'] = {
+  id: 'ai-accounts', icon: 'user', label: 'AI & Accounts',
+  description: 'Sign-in, models, keys',
+  innerTabs: ['Accounts', 'API Keys', 'Providers', 'Default Setup', 'AI Coach', 'Prompt Rules'],
+  tabs: {
+    'Accounts': [
+      INFO('Identity', 'Not signed in. Sign in with Google to sync your settings across devices.'),
+      { type: 'action', label: 'Sign in with Google', icon: 'user' },
+      HDR('Login Accounts', 'Anthropic accounts you can run sessions on.'),
+      INFO('tevanian.diana@gmail.com — Diana · Max 5x', '5h window: 51% used   ·   7d window: 25% used   ·   Updated 8m ago'),
+      { type: 'action', label: '+ Add another account' },
+      T('autoAccountSwitch', 'Auto-account switch', 'Automatically switch to the next available account when one is throttled or low on quota.', true),
+      T('distributeSessions', 'Distribute sessions across accounts', 'Round-robin new sessions across your available accounts so no one account hits its cap first.', true),
+      T('showAlternateProviders', 'Show alternate providers', 'Reveal non-Anthropic providers in the model picker (GPT, Grok, DeepSeek, GLM, Kimi, Gemini, etc.).', true),
+    ],
+    'API Keys': [
+      HDR('Anthropic API Key'),
+      TXT('anthropicKey', 'Anthropic API Key', 'Required for AI features like session titles, suggestions, spam filtering, and automations. Also used for API-key sessions.', '', { placeholder: 'sk-ant-...' }),
+      T('allowKeySessions', 'Allow API keys to run sessions', 'When disabled, API-key accounts can only power AI features (titles, suggestions). Sessions require a login account.', false),
+      HDR('Other provider keys'),
+      TXT('openrouterKey', 'OpenRouter API Key', 'Enables OpenRouter as a fallback provider for AI features.', '', { placeholder: 'sk-or-...' }),
+      TXT('deepseekKey', 'DeepSeek API Key', 'Required to run DeepSeek sessions.', '', { placeholder: 'sk-...' }),
+      TXT('grokKey', 'xAI (Grok) API Key', 'Required to run Grok sessions or use Grok STT/TTS.', '', { placeholder: 'xai-...' }),
+      TXT('groqKey', 'Groq API Key', 'Fast STT and Llama models.', '', { placeholder: 'gsk_...' }),
+      TXT('elevenlabsKey', 'ElevenLabs API Key', 'For high-quality TTS voices.', '', { placeholder: '' }),
+    ],
+    'Providers': [
+      INFO('Which agents can spawn sessions', 'Turn on the providers you want to run sessions on. Each provider needs its API key or login above (except Claude, which uses your login account).'),
+      T('allowCodex', 'OpenAI Codex CLI', 'Sessions run via the codex CLI.', false),
+      T('allowCursor', 'Cursor CLI', 'Sessions run via the cursor CLI.', false),
+      T('allowGemini', 'Google Gemini CLI', 'Sessions run via the gemini CLI.', false),
+      T('allowGrok', 'xAI Grok Build', 'One-shot Grok CLI harness.', false),
+      T('allowHermes', 'Nous Hermes', 'Local Hermes CLI.', false),
+      T('allowOpenCode', 'OpenCode', 'Open-source coding CLI.', false),
+      T('allowPi', 'Pi (pi.dev)', 'Persistent-external Pi coding harness.', false),
+      T('allowMinimax', 'MiniMax', 'anthropic-compat MiniMax provider.', false),
+      T('allowMeta', 'Meta (Muse Spark)', 'anthropic-compat Meta provider.', false),
+      T('allowKimi', 'Moonshot / Kimi', 'Sessions on Kimi via API key.', false),
+      T('allowGlm', 'GLM (Zhipu)', 'anthropic-compat GLM.', false),
+      SEL('authPathway', 'Claude auth pathway',
+        'How Claude sessions are authenticated: managed (signed-in pool with auto-switch), API key only (your key in an isolated slot), or passthrough (your own `claude login`).',
+        [{ value: 'managed', label: 'Managed (default)' }, { value: 'apiKeyOnly', label: 'API key only' }, { value: 'passthrough', label: 'Passthrough (claude login)' }], 'managed'),
+    ],
+    'Default Setup': [
+      SEL('defaultProvider', 'Default provider', 'Which provider new sessions use.',
+        ['claude', 'codex', 'cursor', 'gemini', 'grok', 'deepseek', 'openrouter'], 'claude'),
+      SEL('defaultModel', 'Default model', 'Which Claude model new sessions use.',
+        ['Claude Opus 5', 'Claude Opus 4.8', 'Claude Opus 4.7 (previous flagship)', 'Claude Sonnet 5', 'Claude Sonnet 4.5', 'Claude Haiku 4.5', 'Claude Fable 5'], 'Claude Opus 4.7 (previous flagship)'),
+      SEL('defaultThinkingLevel', 'Thinking level', 'Controls how much reasoning Claude uses before responding. Auto uses the model\'s default.',
+        [{ value: 'auto', label: 'Auto' }, { value: 'minimal', label: 'Minimal' }, { value: 'low', label: 'Low' }, { value: 'medium', label: 'Medium' }, { value: 'high', label: 'High' }, { value: 'xhigh', label: 'Extra High' }, { value: 'max', label: 'Max (Opus only)' }], 'max'),
+      T('alwaysUseDefaultStart', 'Always use default start config', 'When on, new sessions skip the "start config" picker and always launch with the defaults above.', false),
+    ],
+    'AI Coach': [
+      T('aiCoachingEnabled', 'AI Coaching', 'Personalized coaching sessions with structured interviews, artifacts, and progress tracking.', false),
+      SEG('aiCoachingStyle', 'Coaching style', 'How the coach talks with you.',
+        [{ value: 'warm', label: 'Warm' }, { value: 'neutral', label: 'Neutral' }, { value: 'direct', label: 'Direct' }], 'warm'),
+      TXT('dailyJournalTime', 'Daily journal time', 'When your daily journal reminder fires (HH:MM in your local time).', '20:00', { placeholder: '20:00' }),
+      SEL('dailyJournalWeeklyDay', 'Weekly review day', 'Which day of the week the deeper weekly review is scheduled for.',
+        [{ value: '0', label: 'Sunday' }, { value: '1', label: 'Monday' }, { value: '2', label: 'Tuesday' }, { value: '3', label: 'Wednesday' }, { value: '4', label: 'Thursday' }, { value: '5', label: 'Friday' }, { value: '6', label: 'Saturday' }], '0'),
+    ],
+    'Prompt Rules': [
+      INFO('Custom prompt rules', 'Inject your own standing instructions into every message to specified models. Great for enforcing a style, a language preference, a code convention.'),
+      { type: 'action', label: '+ Add a prompt rule', icon: 'zap' },
+      INFO('0 rules configured', 'When you add rules, each shows: text (up to 8k chars), which providers/models it applies to, on/off toggle, drag-to-reorder.'),
+    ],
+  },
+};
+
+// ============ ALERTS & INBOX ============
+SECTIONS['alerts-inbox'] = {
+  id: 'alerts-inbox', icon: 'bell', label: 'Alerts & Inbox',
+  description: 'Notifications, sounds & your inbox',
+  innerTabs: ['Notifications', 'Sounds', 'Inbox Sources', 'Inbox Behavior', 'Specific Alerts', 'Focus Mode'],
+  tabs: {
+    'Notifications': [
+      HDR('In-app notifications', 'Choose which pop-up messages are shown in the app.'),
+      T('confirmationToasts', 'Show confirmation toasts', 'Receipts for actions whose result you can already see. Errors and warnings always show.', true),
+      HDR('Always on', 'Failures and cautions — shown regardless of preferences.'),
+      { type: 'always-on', id: 'errors', label: 'Errors', desc: 'Something failed — always shown.' },
+      { type: 'always-on', id: 'warnings', label: 'Warnings', desc: 'Cautions — always shown.' },
+      HDR('Confirmations', 'Action receipts (saved, archived, restarted).'),
+      T('settingsConfirmations', 'Settings confirmations', 'Saves, quick replies, SSH remotes, auto-reply rules, sounds.', true),
+      T('sessionActions', 'Session actions', 'Terminated, renamed, restarted, interrupted, restored.', false),
+      T('sessionArchived', 'Session archived', 'Session moved to archive.', false),
+      T('projectChanges', 'Project changes', 'Created, added, removed, updated.', true),
+      T('recipeActions', 'Recipe actions', 'Saved, deleted.', true),
+      T('deployProfiles', 'Deploy profiles', 'Profile and entry create/update/delete confirmations.', true),
+      T('screenshotCaptured', 'Screenshot captured', '"Screenshot saved and copied to clipboard" snip confirmations.', true),
+      SEL('notificationBehavior', 'Native OS notifications', 'When to fire native macOS/Windows notifications outside the app.',
+        [{ value: 'always', label: 'Always' }, { value: 'backgrounded', label: 'Only when backgrounded' }, { value: 'never', label: 'Never' }], 'never'),
+      T('notificationHistory', 'Keep notification history', 'Store recent notifications so you can review them from the toolbar bell.', true),
+      T('desktopBadge', 'Desktop icon badge', 'Show unread count as a badge on the Omniscio dock icon.', true),
+      T('contentFreeMobilePush', 'Content-free mobile push', 'When mobile push fires, send only "Something needs you" — no message content leaves your desktop.', true),
+    ],
+    'Sounds': [
+      T('notificationSound', 'Notification sounds', 'Play a sound when a notification fires.', true),
+      { type: 'select', id: 'notificationVolume', label: 'Notification sound volume',
+        desc: 'Master volume for all notification sounds.',
+        options: ['0%', '10%', '25%', '50%', '75%', '100%'], default: '10%' },
+      SEL('soundNeedsYou', 'Sound: Needs you', 'Fires when a session needs your attention.',
+        ['builtin:alert-ping', 'builtin:soft-bell', 'builtin:attention', 'builtin:chime', 'off'], 'builtin:alert-ping'),
+      SEL('soundError', 'Sound: Error', 'Fires on errors.',
+        ['builtin:alert-ping', 'builtin:soft-bell', 'builtin:attention', 'builtin:chime', 'off'], 'builtin:alert-ping'),
+      SEL('soundStalled', 'Sound: Stalled', 'Fires when a session appears stalled.',
+        ['builtin:alert-ping', 'builtin:soft-bell', 'builtin:attention', 'builtin:chime', 'off'], 'builtin:alert-ping'),
+      T('mobileSoundEnabled', 'Mobile sounds', 'Play sounds for mobile push notifications.', false),
+      T('voiceFeedbackSounds', 'Voice feedback sounds', 'Short beeps when the wake word triggers and when voice commands complete.', true),
+    ],
+    'Inbox Sources': [
+      INFO('Inbox Sources', 'Choose which integrations appear in your unified inbox. Disabled sources are hidden from the inbox but continue running in the background.'),
+      T('src-sessions', 'Sessions', 'Claude Code sessions needing attention.', true),
+      T('src-sms', 'SMS', 'Incoming text messages via Pushbullet.', true),
+      T('src-telegram', 'Telegram', 'Telegram messages via MTProto.', true),
+      T('src-digest', 'Daily Digest', 'Daily briefing summaries.', true),
+      T('src-github', 'GitHub', 'GitHub notifications, PRs, and issues.', true),
+      T('src-gmail', 'Gmail', 'Gmail messages and threads.', true),
+      T('src-cron', 'Cron Jobs', 'Scheduled cron job results.', true),
+      T('src-automations', 'Automations', 'Automation rule results.', true),
+      T('src-cli', 'CLI Pending', 'Pending CLI approval requests.', true),
+      T('src-recipes', 'Recipes', 'Recipe orchestration results.', true),
+      T('src-supermail', 'Supermail', 'Unread emails from Supermail.', false),
+      T('src-dev-msgs', 'Developer messages & surveys', 'Turning this off stops announcements, surveys, and read receipts from the Omniscio team.', true),
+    ],
+    'Inbox Behavior': [
+      T('autoSwitchInbox', 'Auto-switch to inbox', 'Automatically navigate to the inbox when another session needs attention, but only if you\'ve been idle for at least 5 seconds. Won\'t interrupt scrolling, clicking, or typing.', true),
+      T('autoFocusNeedsYou', 'Auto-focus on Needs You', 'Bring the app to the foreground when a session needs your attention.', false),
+      {
+        type: 'radio', id: 'postSendBehavior', label: 'After sending a message',
+        desc: 'What Omniscio does immediately after you send a reply.',
+        options: [
+          { value: 'return_to_inbox', label: 'Return to inbox', desc: 'Go back to the inbox list.' },
+          { value: 'stay', label: 'Stay on session', desc: 'Remain on the current session.' },
+        ],
+        default: 'return_to_inbox',
+      },
+      T('inboxBacklogNudge', 'Inbox backlog nudge', 'When your session inbox has piled up (15+ sessions waiting 3+ days), Omniscio drops a gentle inbox card once a day suggesting you archive what you\'re done with.', true),
+      T('emptyInboxTip', 'Empty-inbox tip', 'Show a one-time tip that you can empty your inbox by archiving all its cards.', true),
+    ],
+    'Specific Alerts': [
+      HDR('Cost & providers'),
+      T('costAlerts', 'Cost alerts', 'Alert when a session or day is approaching your budget cap.', true),
+      T('dailySpendDigest', 'Daily spend digest', 'Once a day, drop a summary of yesterday\'s AI spend.', false),
+      T('anthropicStatusMonitor', 'Anthropic status monitor', 'Alert when Anthropic\'s status page reports an outage that\'s degrading your sessions.', true),
+      T('providerStatusMonitor', 'All-provider status monitor', 'Alert on outages at any of your enabled providers (Claude, OpenAI, Groq, Gemini, xAI, DeepSeek, etc.).', true),
+      T('kimiBalanceMonitor', 'Kimi balance monitor', 'Alert when your Moonshot / Kimi API-key balance drops below the threshold below. Opt-in.', false),
+      NUM('kimiBalanceThreshold', 'Kimi balance threshold (USD)', 'When Kimi balance falls below this, raise an inbox alert.', 5, { min: 0, max: 10000 }),
+      T('newModelWatcher', 'New model watcher', 'Alert when providers ship a new model, with a one-click switch.', true),
+      HDR('Calendar & scheduling'),
+      T('calendarNotifications', 'Calendar notifications', 'Alert before upcoming meetings.', true),
+      NUM('calendarReminderMinutes', 'Calendar reminder minutes', 'How many minutes before a meeting to fire the reminder.', 15, { min: 0, max: 120 }),
+      SEL('calendarNotificationDelivery', 'Calendar reminder delivery', 'Where calendar reminders show up.', ['inbox', 'toast', 'both'], 'inbox'),
+      T('calendarChangeNotifications', 'Calendar change notifications', 'Alert when a scheduled event is moved, cancelled, or updated.', true),
+      HDR('System health'),
+      T('lowMemoryAlert', 'Low memory alert', 'Alert if the system is running out of memory while sessions are active.', true),
+      T('cronFailureAlerts', 'Cron failure alerts', 'Alert when a scheduled cron job fails.', true),
+      T('installReaperAlert', 'Install reaper alert', 'Alert when Omniscio cleans up old install directories to reclaim disk.', true),
+      HDR('Messaging & Team Chat'),
+      T('smsNotifications', 'SMS notifications', 'Native notifications for incoming texts (in addition to the inbox card).', true),
+      T('teamChatNotifyReplies', 'Team Chat: notify thread replies', 'Ping you when someone replies to a Team Chat thread you\'re in.', true),
+      HDR('Nudges'),
+      T('zapCoach', 'Zap coach nudges', 'When you hand-type a phrase that has a one-tap Zap or quick reply, Omniscio drops a gentle inbox card naming the shortcut.', false),
+      T('repeatedPhraseNudge', 'Save-repeated-phrase nudge', 'When you type the same reply 10+ times, suggest saving it as a quick reply.', true),
+      T('unusedQuickReplyNudge', 'Declutter unused quick replies', 'Suggest removing quick replies you have not used in a while.', true),
+      T('mobileReliabilityAlerts', 'Mobile reliability alerts', 'Warn if your phone bridge has been intermittent.', false),
+      T('imeHotkeyWarning', 'IME hotkey conflict warning (Windows)', 'Warn if a global hotkey collides with a Windows IME shortcut.', true),
+    ],
+    'Focus Mode': [
+      T('focusMode', 'Focus Mode', 'Batches inbox alerts so they fire on a count or time threshold instead of interrupting on every needs-you session.', false),
+      T('focusFeatureEnabled', 'Enable Focus Mode feature', 'Master kill-switch. When off, Focus Mode is fully disabled — the toggle in the header is hidden and alerts always fire individually.', true),
+      HDR('Global rule', 'When Focus Mode is on, batched alerts fire when the rule below evaluates true.'),
+      NUM('focusCount', 'Count threshold (sessions)', 'Fire when N sessions need you.', 4, { min: 1, max: 50 }),
+      NUM('focusTime', 'Time threshold (minutes)', 'Fire after N minutes without a batch.', 30, { min: 1, max: 240 }),
+      SEG('focusOperator', 'Operator', 'How the two thresholds combine.',
+        [{ value: 'and', label: 'AND' }, { value: 'or', label: 'OR' }], 'or'),
+    ],
+  },
+};
+
+// ============================================================
+// RENDERER
+// ============================================================
+const $content = document.getElementById('content');
+const $nav = document.getElementById('nav');
+const $advToggle = document.getElementById('advanced-toggle');
+const $toast = document.getElementById('toast');
+
+function toast(msg) {
+  $toast.textContent = msg;
+  $toast.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => $toast.classList.remove('show'), 1600);
+}
+
+function getVal(id, def) {
+  return id in state.values ? state.values[id] : def;
+}
+function setVal(id, v) {
+  state.values[id] = v;
+}
+
+function toggleAdvanced() {
+  state.showAdvanced = !state.showAdvanced;
+  $advToggle.classList.toggle('on', state.showAdvanced);
+  render();
+  updateUrl();
+  toast(state.showAdvanced ? 'Advanced settings visible' : 'Advanced settings hidden');
+}
+
+function navigate(section) {
+  state.currentSection = section;
+  render();
+  updateUrl();
+  $content.scrollTop = 0;
+}
+
+function setInnerTab(sectionId, idx) {
+  state.activeInnerTab[sectionId] = idx;
+  renderContent();
+}
+
+// Render a single setting card
+function renderSetting(s) {
+  if (s.advanced && !state.showAdvanced) return '';
+  if (s.type === 'header') {
+    return `<h3 class="subsection-title" style="margin-top:24px">${s.label}</h3>${s.desc ? `<p class="subsection-desc">${s.desc}</p>` : ''}`;
+  }
+  if (s.type === 'info') {
+    return `<div class="info-card"><p class="info-title">${s.title}</p><p class="info-body">${s.body}</p></div>`;
+  }
+  if (s.type === 'cli-group') {
+    const rows = s.items.map(it => {
+      const v = getVal(it.id, true);
+      return `<div class="cli-row">
+        <div class="cli-row-body">
+          <p class="cli-row-label">${it.label}</p>
+          <p class="cli-row-desc">${it.desc}</p>
+        </div>
+        <div class="toggle ${v ? 'on' : ''}" onclick="handleToggle('${it.id}', this)"></div>
+      </div>`;
+    }).join('');
+    return `<div class="cli-group">
+      <div class="cli-group-title">${s.title}</div>
+      ${rows}
+    </div>`;
+  }
+
+  const advBadge = s.advanced ? '<span class="pill-badge badge-advanced">Advanced</span>' : '';
+  const newBadge = s.isNew ? '<span class="pill-badge badge-new">New</span>' : '';
+  const labBadge = s.isLab ? '<span class="pill-badge badge-lab">Lab</span>' : '';
+  const restartBadge = s.requiresRestart ? '<span class="pill-badge badge-restart">Restart</span>' : '';
+  const badges = advBadge + newBadge + labBadge + restartBadge;
+  const stacked = ['card-grid', 'radio', 'hotkey-list'].includes(s.type) ||
+                  (s.type === 'text' && (s.mono || s.long));
+  const stackedClass = stacked ? ' stacked' : '';
+  const advClass = s.advanced ? ' advanced' : '';
+
+  let control = '';
+  const v = getVal(s.id, s.default);
+
+  switch (s.type) {
+    case 'toggle':
+      control = `<div class="toggle ${v ? 'on' : ''}" onclick="handleToggle('${s.id}', this)"></div>`;
+      break;
+    case 'segmented':
+      control = `<div class="segmented">
+        ${s.options.map(o => `
+          <button class="seg-btn ${v === o.value ? 'active' : ''}" onclick="handleSeg('${s.id}','${o.value}',this)">
+            ${o.icon ? ICONS[o.icon] : ''}${o.label}
+          </button>
+        `).join('')}
+      </div>`;
+      break;
+    case 'select':
+      control = `<div class="select-wrap">
+        <select class="select" onchange="handleSelect('${s.id}', this.value)">
+          ${s.options.map(o => {
+            const val = typeof o === 'string' ? o : o.value;
+            const lab = typeof o === 'string' ? o : o.label;
+            return `<option value="${val}" ${v === val ? 'selected' : ''}>${lab}</option>`;
+          }).join('')}
+        </select>
+        ${ICONS.chevron}
+      </div>`;
+      break;
+    case 'text':
+      control = `<input class="text-input ${s.mono ? 'mono' : ''}" type="text" value="${v || ''}" placeholder="${s.placeholder || ''}" onchange="handleText('${s.id}', this.value)" />`;
+      break;
+    case 'number':
+      control = `<input class="number-input" type="number" value="${v}" ${s.min != null ? `min="${s.min}"` : ''} ${s.max != null ? `max="${s.max}"` : ''} onchange="handleText('${s.id}', this.value)" />`;
+      break;
+    case 'radio':
+      control = `<div class="radio-group">
+        ${s.options.map(o => `
+          <div class="radio-item ${v === o.value ? 'selected' : ''}" onclick="handleRadio('${s.id}','${o.value}')">
+            <div class="radio-dot"></div>
+            <div>
+              <p class="radio-label">${o.label}</p>
+              ${o.desc ? `<p class="radio-desc">${o.desc}</p>` : ''}
+            </div>
+          </div>
+        `).join('')}
+      </div>`;
+      break;
+    case 'hotkey':
+      control = renderHotkey(v || s.default);
+      break;
+    case 'action':
+      control = `<button class="btn" onclick="toast('${s.label} (prototype — no action taken)')">${s.icon ? ICONS[s.icon] : ''}${s.label}</button>`;
+      break;
+    case 'card-grid':
+      control = `<div class="card-grid">
+        ${s.options.map(o => `
+          <div class="theme-card ${v === o.value ? 'selected' : ''}" onclick="handleSelect('${s.id}','${o.value}'); rerenderCurrent();">
+            <div class="theme-preview">
+              <div class="tp-side"></div>
+              <div class="tp-main" style="--tp-color: ${o.color}"><div class="tp-accent"></div></div>
+            </div>
+            <div class="theme-name">${o.label}</div>
+            <div class="theme-desc">${o.desc}</div>
+            <div class="theme-check">${ICONS.check.replace('icon-svg', '').replace('svg', 'svg style="width:11px;height:11px"')}</div>
+          </div>
+        `).join('')}
+      </div>`;
+      break;
+    case 'always-on':
+      control = `<span class="always-on">Always on</span>`;
+      break;
+    default:
+      control = '';
+  }
+
+  return `<div class="setting-card${stackedClass}${advClass}">
+    <div class="setting-body">
+      <p class="setting-label">${s.label}${badges ? ' ' + badges : ''}</p>
+      ${s.desc ? `<p class="setting-desc">${s.desc}</p>` : ''}
+      ${stacked ? `<div class="setting-control" style="margin-top:12px">${control}</div>` : ''}
+    </div>
+    ${!stacked ? `<div class="setting-control">${control}</div>` : ''}
+  </div>`;
+}
+
+function renderHotkey(str) {
+  if (!str) return '<span class="hotkey-pill"><span class="hotkey-key">—</span></span>';
+  const map = {
+    CommandOrControl: '⌘', Command: '⌘', Control: '⌃', Ctrl: '⌃', Cmd: '⌘',
+    Alt: '⌥', Option: '⌥', Shift: '⇧', Super: '⌘', Space: 'Space',
+  };
+  const parts = String(str).split('+').map(p => map[p] || p);
+  return `<span class="hotkey-pill">${parts.map((p, i) => (i > 0 ? '<span class="hotkey-sep">+</span>' : '') + `<span class="hotkey-key">${p}</span>`).join('')}</span>`;
+}
+
+function handleToggle(id, el) {
+  const cur = getVal(id, false);
+  setVal(id, !cur);
+  el.classList.toggle('on');
+}
+function handleSeg(id, val, btn) {
+  setVal(id, val);
+  btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function handleSelect(id, val) {
+  setVal(id, val);
+}
+function handleText(id, val) {
+  setVal(id, val);
+}
+function handleRadio(id, val) {
+  setVal(id, val);
+  rerenderCurrent();
+}
+
+function rerenderCurrent() {
+  renderContent();
+}
+
+// Home page renderer
+function renderHome() {
+  return `
+    <h1 class="home-title">Find any setting</h1>
+    <div class="home-search-wrap">
+      <svg class="home-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="home-search" placeholder="Search settings..." oninput="filterHome(this.value)" />
+      <p class="home-subtitle" style="margin-top:8px">Try "theme", "notifications", or "shortcuts" — or browse below.</p>
+    </div>
+
+    <h2 class="home-section-title">Popular settings</h2>
+    <div class="popular-grid">
+      ${popularCards()}
+    </div>
+
+    <div class="home-row-2col">
+      <div class="home-widget">
+        <div class="home-widget-header"><span>Recently changed</span></div>
+        <div class="home-widget-body">
+          <div class="recent-row" onclick="navigate('integrations')"><span class="recent-name">Gmail Integration</span><span class="recent-time">15d ago</span></div>
+          <div class="recent-row" onclick="navigate('sessions')"><span class="recent-name">Auto-wait minutes</span><span class="recent-time">2d ago</span></div>
+          <div class="recent-row" onclick="navigate('appearance')"><span class="recent-name">Visual Theme → Glassmorphism</span><span class="recent-time">4h ago</span></div>
+        </div>
+      </div>
+      <div class="home-widget">
+        <div class="home-widget-header"><span>Changed from default</span><span style="color:var(--accent);cursor:pointer">11 settings →</span></div>
+        <div class="home-widget-body" style="color:var(--text-muted); font-size:12px">
+          Desktop text size, Mobile text size, Sidebar position, Language, 2 hotkeys, 3 provider toggles, 2 more.
+        </div>
+      </div>
+    </div>
+
+    <h2 class="home-section-title">Browse all settings</h2>
+    <div class="browse-grid">
+      ${browseCards()}
+    </div>
+  `;
+}
+
+function popularCards() {
+  const items = [
+    { title: 'Theme', desc: 'Dark, light, or follow your system', section: 'appearance', tab: 0 },
+    { title: 'Font Size', desc: 'Make text bigger or smaller', section: 'appearance', tab: 2 },
+    { title: 'Sidebar Position', desc: 'Sidebar on the left or right', section: 'appearance', tab: 1 },
+    { title: 'Low Power Mode', desc: 'Lighter on CPU and battery', section: 'appearance', tab: 3 },
+    { title: 'Global Hotkey', desc: 'Bring Omniscio to the front from anywhere', section: 'input-voice', tab: 0 },
+    { title: 'Quick Launch Hotkey', desc: 'Start a session from any app', section: 'input-voice', tab: 1 },
+    { title: 'Data Retention', desc: 'How long finished sessions are kept', section: 'general', tab: 1 },
+    { title: 'Data Folder', desc: 'Where Omniscio stores your data', section: 'general', tab: 1 },
+  ];
+  return items.map(i => `
+    <div class="popular-card" onclick="navigate('${i.section}'); setInnerTab('${i.section}', ${i.tab || 0})">
+      <div class="popular-icon">${ICONS.settings}</div>
+      <p class="popular-title">${i.title}</p>
+      <p class="popular-desc">${i.desc}</p>
+    </div>
+  `).join('');
+}
+
+function browseCards() {
+  const items = [
+    { id: 'appearance', title: 'Appearance', desc: 'Theme, sidebar, fonts, motion', tags: ['Theme & Visual', 'Sidebar', 'Text', 'Motion'] },
+    { id: 'general', title: 'General', desc: 'Language, app basics, backups, mobile access', tags: ['Language & Region', 'App basics', 'Backups', 'Mobile', 'Diagnostics'] },
+    { id: 'alerts-inbox', title: 'Alerts & Inbox', desc: 'Notifications, sounds & your inbox', tags: ['Notifications', 'Sounds', 'Inbox sources', 'Focus Mode'] },
+    { id: 'sessions', title: 'Sessions', desc: 'How your agent sessions run', tags: ['Behavior', 'Display', 'Waiting', 'Cost & Context'] },
+    { id: 'ai-accounts', title: 'AI & Accounts', desc: 'Sign-in, models & keys', tags: ['Accounts', 'API Keys', 'AI Coach', 'Prompt rules'] },
+    { id: 'agent-permissions', title: 'Agent Permissions', desc: 'What agents may do on their own', tags: ['Permission level', 'CLI approvals', 'Git guardrails', 'Agent limits'] },
+    { id: 'automations', title: 'Automations', desc: 'Recipes, cron, rules & scheduled runs', tags: ['Recipes', 'Cron', 'Away Mode', 'Nighty Tidy', 'PR Merge Queue'] },
+    { id: 'integrations', title: 'Integrations', desc: 'Outside services Omniscio talks to', tags: ['Communication', 'Storage', 'Calendar', 'Email intake'] },
+    { id: 'apps', title: 'Apps', desc: 'Every built-in mini-app on its own page', tags: ['KMS', 'Writer', 'Meetings', 'Screen Recorder', 'Tasks', 'PM Boards'] },
+    { id: 'input-voice', title: 'Input & Voice', desc: 'Keyboard, hotkeys, voice & TTS', tags: ['Shortcuts', 'Quick Launch', 'Voice', 'TTS', 'Wake Words'] },
+    { id: 'advanced', title: 'Advanced', desc: 'Dev flags, lab features, system internals', tags: ['Lab', 'Engine A/B', 'System Internals'] },
+  ];
+  return items.map(i => `
+    <div class="browse-card" onclick="navigate('${i.id}')">
+      <p class="browse-title">${i.title}</p>
+      <p class="browse-desc">${i.desc}</p>
+      <div class="browse-tags">${i.tags.map(t => `<span class="browse-tag">${t}</span>`).join('')}</div>
+    </div>
+  `).join('');
+}
+
+function filterHome(q) {
+  if (q && q.trim().length > 0) {
+    navigate('search-results');
+    state.searchQuery = q;
+  }
+}
+
+function renderSearchResults() {
+  return `
+    <div class="page-header">
+      <h1 class="page-title">Search results</h1>
+    </div>
+    <div class="empty-state">
+      <p class="empty-state-title">Search is functional in the real app.</p>
+      <p>In this prototype, use the sidebar navigation. Clear the search to return home.</p>
+    </div>
+  `;
+}
+
+// Section content renderer
+function renderContent() {
+  if (state.currentSection === 'home') {
+    $content.innerHTML = renderHome();
+    return;
+  }
+  if (state.currentSection === 'search-results') {
+    $content.innerHTML = renderSearchResults();
+    return;
+  }
+
+  const s = SECTIONS[state.currentSection];
+  if (!s) {
+    $content.innerHTML = `<div class="empty-state"><p class="empty-state-title">This section isn't part of the prototype yet.</p><p>The taxonomy and structure are locked; every setting for this section would live here.</p></div>`;
+    return;
+  }
+
+  let html = `<div class="page-header">${ICONS[s.icon] || ''}<h1 class="page-title">${s.label}</h1></div>`;
+
+  if (s.tabs) {
+    const tabs = s.innerTabs || Object.keys(s.tabs);
+    const activeIdx = state.activeInnerTab[s.id] || 0;
+    const activeTab = tabs[activeIdx];
+    html += `<div class="sub-tabs">
+      ${tabs.map((t, i) => `<button class="sub-tab ${i === activeIdx ? 'active' : ''}" onclick="setInnerTab('${s.id}', ${i})">${t}</button>`).join('')}
+    </div>`;
+
+    const settings = s.tabs[activeTab] || [];
+    html += settings.map(renderSetting).join('');
+
+    // If any advanced settings are hidden, add a hint
+    const anyAdvHidden = settings.some(x => x.advanced) && !state.showAdvanced;
+    if (anyAdvHidden) {
+      html += `<div class="info-card" style="margin-top:16px"><p class="info-title" style="font-size:12px">Some advanced options are hidden</p><p class="info-body">Turn on "Show advanced" in the sidebar to reveal engine flags, performance internals, and lab features.</p></div>`;
+    }
+  } else if (s.settings) {
+    html += s.settings.map(renderSetting).join('');
+  }
+
+  $content.innerHTML = html;
+}
+
+// Nav
+function toggleGroup(id) {
+  state.expanded[id] = !state.expanded[id];
+  renderNav();
+}
+
+function renderNav() {
+  const groups = [
+    { id: 'home', type: 'item', icon: 'home', label: 'Home' },
+    { id: 'sep-app', type: 'sep' },
+    {
+      id: 'appearance', type: 'group', label: 'Appearance', desc: 'Theme, sidebar, fonts, motion',
+      children: [{ id: 'appearance', label: 'Appearance' }],
+    },
+    {
+      id: 'general', type: 'group', label: 'General', desc: 'Language, backups, mobile access',
+      children: [{ id: 'general', label: 'General' }],
+    },
+    {
+      id: 'alerts-inbox', type: 'group', label: 'Alerts & Inbox', desc: 'Notifications, sounds, your inbox',
+      children: [{ id: 'alerts-inbox', label: 'Alerts & Inbox' }],
+    },
+    {
+      id: 'sessions', type: 'group', label: 'Sessions', desc: 'How your sessions run',
+      children: [{ id: 'sessions', label: 'Sessions' }],
+    },
+    {
+      id: 'ai-accounts', type: 'group', label: 'AI & Accounts', desc: 'Sign-in, models, keys',
+      children: [{ id: 'ai-accounts', label: 'AI & Accounts' }],
+    },
+    {
+      id: 'agent-permissions', type: 'group', label: 'Agent Permissions', desc: 'What agents may do on their own',
+      children: [{ id: 'agent-permissions', label: 'Agent Permissions' }],
+    },
+    {
+      id: 'automations', type: 'group', label: 'Automations', desc: 'Recipes, rules, cron',
+      children: [{ id: 'automations', label: 'Automations' }],
+    },
+    {
+      id: 'integrations', type: 'group', label: 'Integrations', desc: 'External services Omniscio talks to',
+      children: [{ id: 'integrations', label: 'Integrations' }],
+    },
+    {
+      id: 'apps', type: 'group', label: 'Apps', desc: 'Built-in mini-apps',
+      children: [{ id: 'apps', label: 'Apps' }],
+    },
+    {
+      id: 'input-voice', type: 'group', label: 'Input & Voice', desc: 'Keyboard, hotkeys, voice, TTS',
+      children: [{ id: 'input-voice', label: 'Input & Voice' }],
+    },
+  ];
+  if (state.showAdvanced) {
+    groups.push({
+      id: 'advanced', type: 'group', label: 'Advanced', desc: 'Lab, engine A/B, system internals',
+      children: [{ id: 'advanced', label: 'Advanced' }],
+    });
+  }
+
+  $nav.innerHTML = groups.map(g => {
+    if (g.type === 'item') {
+      const active = state.currentSection === g.id ? 'active' : '';
+      return `<div class="nav-item ${active}" onclick="navigate('${g.id}')">
+        <span class="nav-icon">${ICONS[g.icon] || ''}</span>
+        <span class="nav-label">${g.label}</span>
+      </div>`;
+    }
+    if (g.type === 'sep') return `<div style="height:8px"></div>`;
+    if (g.type === 'group') {
+      const collapsed = state.expanded[g.id] === false;
+      const active = state.currentSection === g.id;
+      return `
+        <div class="nav-item ${active ? 'active' : ''}" onclick="navigate('${g.id}')" style="margin-top:4px">
+          <span class="nav-icon">${ICONS[g.icon] || ICONS.settings}</span>
+          <span class="nav-label" style="font-weight:500">${g.label}</span>
+        </div>
+        <div style="padding: 2px 12px 6px 40px; font-size: 11px; color: var(--text-dim)">${g.desc}</div>
+      `;
+    }
+  }).join('');
+}
+
+function render() {
+  renderNav();
+  renderContent();
+}
+
+// Init
+loadStateFromUrl();
+render();
+$advToggle.classList.toggle('on', state.showAdvanced);
+
+// Sidebar search filter (basic - navigates to search-results shell)
+document.getElementById('search').addEventListener('input', e => {
+  state.searchQuery = e.target.value;
+  if (e.target.value.length > 0) {
+    // Simple filter: highlight matching nav items or hint
+    toast(`In production: shows live matches for "${e.target.value}"`);
+  }
+});
+
+// Keyboard shortcut: Cmd/Ctrl+K focuses search
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    e.preventDefault();
+    document.getElementById('search').focus();
+  }
+});
+</script>
+</body>
+</html>
