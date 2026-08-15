@@ -136,44 +136,48 @@
     margin-left: 6px;
   }
 
-  /* Chrome-style expandable "Advanced X settings" bar */
+  /* Divider-style expandable row — plain, no button chrome */
   .expand-bar {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px 18px;
-    margin: 16px 0 8px;
+    background: transparent;
+    border: none;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    padding: 14px 4px;
+    margin: 20px 0 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
     cursor: pointer;
-    transition: background 0.12s, border-color 0.12s;
     user-select: none;
+    transition: color 0.12s;
   }
-  .expand-bar:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+  .expand-bar:hover .expand-bar-label,
+  .expand-bar:hover .expand-bar-chevron { color: var(--text); }
   .expand-bar-label {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
-    color: var(--text);
+    color: var(--text-muted);
+    letter-spacing: 0.01em;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    transition: color 0.12s;
   }
   .expand-bar-count {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-muted);
     font-weight: 400;
   }
   .expand-bar-chevron {
     color: var(--text-muted);
-    transition: transform 0.2s ease;
+    transition: transform 0.2s ease, color 0.12s;
     display: flex;
     align-items: center;
   }
   .expand-bar.open .expand-bar-chevron { transform: rotate(180deg); }
   .expand-content {
-    padding-top: 4px;
-    margin-bottom: 8px;
+    padding-top: 2px;
+    margin-bottom: 0;
   }
   .expand-content.collapsed { display: none; }
 
@@ -1132,18 +1136,22 @@ SECTIONS.general = {
     'Diagnostics': [
       SEL('logLevel', 'Log level', 'Controls how much detail is written to the log file. Higher levels include all lower levels. Use "Info" for normal operation or "Verbose" when troubleshooting.',
         ['error', 'warn', 'info', 'verbose', 'debug'], 'info'),
-      T('emailDiagnostics', 'Email diagnostics to the team', 'Master switch for Omniscio\'s diagnostic emails from this install. On = the weekly usage digest, plus each crash unless you turn off "Email crash reports" below.', true),
-      T('emailCrashReports', 'Email crash reports', 'When diagnostics email is on, also email the team on each crash. Turn off to email only the weekly digest.', true),
       T('emailBugReports', 'Email bug reports & feedback', 'When on, clicking the bug-report icon, sending feedback, or reporting a missed question widget also emails the Omniscio team.', true),
-      T('perfTracing', 'Performance & interaction tracing', 'Records freeze/long-task and click-latency timing to local troubleshooting logs. Nothing is sent anywhere.', true),
-      T('precomputeStats', 'Pre-compute codebase stats in the background', 'Quietly analyze and cache each hub\'s codebase stats (size, languages, git activity) so the Stats view opens instantly.', true),
-      T('inboxAnalytics', 'Track inbox attention analytics', 'Records how your inbox items behave — wait time before you clear, average pile-up, dwell time per item — for the Stats → Inbox tab. Never stores message content, phone numbers, or ids.', true),
-      T('uiUsageTracking', 'Track which UI controls you use', 'Records which buttons, menus, and sidebar integrations you actually use, so you can see what\'s used vs never used and decide what to remove or hide.', true),
+      { type: 'expand-group', id: 'diagnostics-reporting-advanced', label: 'Reporting & telemetry', items: [
+        T('emailDiagnostics', 'Email diagnostics to the team', 'Master switch for Omniscio\'s diagnostic emails from this install. On = the weekly usage digest, plus each crash unless you turn off "Email crash reports" below.', true),
+        T('emailCrashReports', 'Email crash reports', 'When diagnostics email is on, also email the team on each crash. Turn off to email only the weekly digest.', true),
+        T('perfTracing', 'Performance & interaction tracing', 'Records freeze/long-task and click-latency timing to local troubleshooting logs. Nothing is sent anywhere.', true),
+        T('precomputeStats', 'Pre-compute codebase stats in the background', 'Quietly analyze and cache each hub\'s codebase stats (size, languages, git activity) so the Stats view opens instantly.', true),
+        T('inboxAnalytics', 'Track inbox attention analytics', 'Records how your inbox items behave — wait time before you clear, average pile-up, dwell time per item — for the Stats → Inbox tab. Never stores message content, phone numbers, or ids.', true),
+        T('uiUsageTracking', 'Track which UI controls you use', 'Records which buttons, menus, and sidebar integrations you actually use, so you can see what\'s used vs never used and decide what to remove or hide.', true),
+      ]},
       HDR('Disk & cleanup'),
       T('warnLowDisk', 'Warn about low disk space', 'Get an inbox warning if free disk space drops below the threshold and automatic cleanup cannot free enough.', true),
       NUM('lowDiskThreshold', 'Warn when free space drops below (GB)', 'Amount of free space to keep on your working drive.', 60, { min: 5, max: 500 }),
-      T('reclaimSpace', 'Reclaim space from old archived sessions', 'Clears the hidden sub-agent output from sessions you archived over 14 days ago. Conversations untouched.', false),
-      T('autoTidy', 'Automatically tidy away controls you never use', 'Move sidebar integrations and toolbar icons you have not used in 30+ days into a quiet spot (an "Unused" group / the "…" overflow). Nothing is deleted.', false),
+      { type: 'expand-group', id: 'diagnostics-cleanup-advanced', label: 'Automatic cleanup', items: [
+        T('reclaimSpace', 'Reclaim space from old archived sessions', 'Clears the hidden sub-agent output from sessions you archived over 14 days ago. Conversations untouched.', false),
+        T('autoTidy', 'Automatically tidy away controls you never use', 'Move sidebar integrations and toolbar icons you have not used in 30+ days into a quiet spot (an "Unused" group / the "…" overflow). Nothing is deleted.', false),
+      ]},
     ],
   },
 };
@@ -1164,7 +1172,6 @@ SECTIONS['input-voice'] = {
       INFO('Global hotkey', 'The system-wide hotkey to bring Omniscio to the front. Default ⌘⇧M (CommandOrControl+Shift+M). Rebind in Quick Launch below.'),
     ],
     'Quick Launch': [
-      HDR('Global hotkeys'),
       {
         type: 'hotkey', id: 'globalHotkey', label: 'Global hotkey',
         desc: 'Bring Omniscio to the front from anywhere.',
@@ -1176,42 +1183,49 @@ SECTIONS['input-voice'] = {
         default: 'CommandOrControl+Space',
       },
       T('quickLaunchHotkeyEnabled', 'Enable Quick Launch hotkey', 'When off, the Quick Launch hotkey is ignored and the floating composer never appears.', true),
-      T('quickLaunchPreserveDraft', 'Remember unsent Quick Launch text', 'Keeps your draft when you close the popup without sending.', true),
-      T('quickLaunchFollowCursor', 'Follow cursor', 'Quick Launch appears wherever your cursor is (vs always centered).', false),
-      T('quickLaunchShowHarnessPicker', 'Show engine + model picker', 'Add an engine + model picker on the Quick Launch session tab.', false),
-      SEL('quickLaunchDefaultProject', 'Default project', 'Which project new Quick Launch sessions start in.',
-        ['Last used project', 'Omniscio', 'Claude', 'Personal Assistant', 'Ask new project'], 'Last used project'),
-      HDR('Panel & tool hotkeys'),
-      {
-        type: 'hotkey', id: 'kmsWindowHotkey', label: 'KMS window hotkey',
-        desc: 'Open the Knowledge (Vault) app.',
-        default: 'CommandOrControl+Alt+N',
-      },
-      {
-        type: 'hotkey', id: 'kmsQuickFindHotkey', label: 'KMS quick find',
-        desc: 'Open Quick Launch focused on the KMS/Vault find surface.',
-        default: 'CommandOrControl+Shift+Space',
-      },
-      {
-        type: 'hotkey', id: 'scratchpadWindowHotkey', label: 'Quick scratchpad',
-        desc: 'Open the Quick scratchpad overlay from any app.',
-        default: 'CommandOrControl+Alt+S',
-      },
-      {
-        type: 'hotkey', id: 'scratchpadQuickCaptureHotkey', label: 'Floating scratchpad capture',
-        desc: 'Pop a small floating note box OVER whatever app you\'re using — never switches to Omniscio.',
-        default: 'CommandOrControl+Shift+S',
-      },
-      {
-        type: 'hotkey', id: 'supermailWindowHotkey', label: 'Open Supermail window',
-        desc: 'Open Supermail in its own window.',
-        default: 'CommandOrControl+Alt+M',
-      },
-      {
-        type: 'hotkey', id: 'jarvisBriefingHotkey', label: 'Jarvis briefing hotkey',
-        desc: 'Spoken summary of the current session.',
-        default: 'CommandOrControl+Shift+J',
-      },
+      { type: 'expand-group', id: 'ql-behavior-advanced', label: 'Quick Launch behavior', items: [
+        T('quickLaunchPreserveDraft', 'Remember unsent Quick Launch text', 'Keeps your draft when you close the popup without sending.', true),
+        T('quickLaunchFollowCursor', 'Follow cursor', 'Quick Launch appears wherever your cursor is (vs always centered).', false),
+        T('quickLaunchShowHarnessPicker', 'Show engine + model picker', 'Add an engine + model picker on the Quick Launch session tab.', false),
+        SEL('quickLaunchDefaultProject', 'Default project', 'Which project new Quick Launch sessions start in.',
+          ['Last used project', 'Omniscio', 'Claude', 'Personal Assistant', 'Ask new project'], 'Last used project'),
+      ]},
+      { type: 'expand-group', id: 'ql-kms-advanced', label: 'Knowledge (KMS) hotkeys', items: [
+        {
+          type: 'hotkey', id: 'kmsWindowHotkey', label: 'KMS window hotkey',
+          desc: 'Open the Knowledge (Vault) app.',
+          default: 'CommandOrControl+Alt+N',
+        },
+        {
+          type: 'hotkey', id: 'kmsQuickFindHotkey', label: 'KMS quick find',
+          desc: 'Open Quick Launch focused on the KMS/Vault find surface.',
+          default: 'CommandOrControl+Shift+Space',
+        },
+      ]},
+      { type: 'expand-group', id: 'ql-scratch-advanced', label: 'Scratchpad hotkeys', items: [
+        {
+          type: 'hotkey', id: 'scratchpadWindowHotkey', label: 'Quick scratchpad',
+          desc: 'Open the Quick scratchpad overlay from any app.',
+          default: 'CommandOrControl+Alt+S',
+        },
+        {
+          type: 'hotkey', id: 'scratchpadQuickCaptureHotkey', label: 'Floating scratchpad capture',
+          desc: 'Pop a small floating note box OVER whatever app you\'re using — never switches to Omniscio.',
+          default: 'CommandOrControl+Shift+S',
+        },
+      ]},
+      { type: 'expand-group', id: 'ql-tools-advanced', label: 'Other tool hotkeys', items: [
+        {
+          type: 'hotkey', id: 'supermailWindowHotkey', label: 'Open Supermail window',
+          desc: 'Open Supermail in its own window.',
+          default: 'CommandOrControl+Alt+M',
+        },
+        {
+          type: 'hotkey', id: 'jarvisBriefingHotkey', label: 'Jarvis briefing hotkey',
+          desc: 'Spoken summary of the current session.',
+          default: 'CommandOrControl+Shift+J',
+        },
+      ]},
     ],
     'Voice Input': [
       T('voiceEnabled', 'Enable voice input', 'Speak to dictate messages, or run voice commands.', false),
@@ -1223,27 +1237,33 @@ SECTIONS['input-voice'] = {
           { value: 'groq', label: 'Groq' },
           { value: 'grok', label: 'xAI (Grok)' },
         ], 'deepgram'),
-      SEG('voiceCommandCaptureMode', 'Capture mode', 'How voice recording works.',
-        [{ value: 'single', label: 'Single utterance' }, { value: 'continuous', label: 'Continuous' }, { value: 'buffered', label: 'Buffered' }], 'continuous'),
-      SEG('voiceDictationDelivery', 'Dictation delivery', 'What happens when transcription finishes.',
-        [{ value: 'auto-send', label: 'Auto-send' }, { value: 'review-first', label: 'Review first' }], 'auto-send'),
       SEL('voiceLanguage', 'Voice language', 'Language spoken by you.',
         ['en', 'es', 'fr', 'de', 'ja', 'zh', 'pt-BR'], 'en'),
-      T('voiceFeedbackSoundsPage', 'Voice feedback sounds', 'Beep on wake-word trigger and command completion.', true),
-      NUM('voiceSilenceTimeout', 'Silence timeout (ms)', 'How long to wait after silence before ending an utterance.', 3000, { min: 0, max: 10000 }),
-      HDR('Push-to-talk'),
-      T('voicePttCommandEnabled', 'PTT command hotkey', 'Push to run a voice command.', false),
-      TXT('voicePttCommandKey', 'PTT command key', 'Hotkey for push-to-talk command.', '', { mono: true, placeholder: 'F13' }),
-      T('voicePttDictateEnabled', 'PTT dictate hotkey', 'Push to dictate text.', false),
-      TXT('voicePttDictateKey', 'PTT dictate key', 'Hotkey for push-to-talk dictation.', '', { mono: true, placeholder: 'F14' }),
-      HDR('Assistant depth'),
-      T('voiceL2Enabled', 'Voice assistant', 'Talk back and forth with an AI assistant that has context about what\'s on screen and can grab more context.', false),
-      NUM('voiceL2DailyCap', 'Assistant daily cap (USD)', 'Daily spend cap for the assistant.', 1, { min: 0, max: 100 }),
-      T('voiceL3Enabled', 'Assistant advanced (L3)', 'Deeper assistant mode using a bigger model.', false, { isLab: true }),
-      NUM('voiceL3DailyCap', 'L3 daily cap (USD)', 'Daily spend cap for L3.', 1, { min: 0, max: 100 }),
-      T('voiceReportBackEnabled', 'Voice report-back', 'The assistant speaks the AI\'s response aloud after each voice command result.', false),
-      NUM('voiceReportBackCap', 'Report-back daily cap (USD)', 'Daily spend cap for report-back.', 1, { min: 0, max: 100 }),
-      NUM('sttDailyCap', 'STT daily cap (USD)', 'Master daily spend cap on speech-to-text calls.', 5, { min: 0, max: 100 }),
+      { type: 'expand-group', id: 'voice-capture-advanced', label: 'Capture & delivery', items: [
+        SEG('voiceCommandCaptureMode', 'Capture mode', 'How voice recording works.',
+          [{ value: 'single', label: 'Single utterance' }, { value: 'continuous', label: 'Continuous' }, { value: 'buffered', label: 'Buffered' }], 'continuous'),
+        SEG('voiceDictationDelivery', 'Dictation delivery', 'What happens when transcription finishes.',
+          [{ value: 'auto-send', label: 'Auto-send' }, { value: 'review-first', label: 'Review first' }], 'auto-send'),
+        NUM('voiceSilenceTimeout', 'Silence timeout (ms)', 'How long to wait after silence before ending an utterance.', 3000, { min: 0, max: 10000 }),
+        T('voiceFeedbackSoundsPage', 'Voice feedback sounds', 'Beep on wake-word trigger and command completion.', true),
+      ]},
+      { type: 'expand-group', id: 'voice-ptt-advanced', label: 'Push-to-talk hotkeys', items: [
+        T('voicePttCommandEnabled', 'PTT command hotkey', 'Push to run a voice command.', false),
+        TXT('voicePttCommandKey', 'PTT command key', 'Hotkey for push-to-talk command.', '', { mono: true, placeholder: 'F13' }),
+        T('voicePttDictateEnabled', 'PTT dictate hotkey', 'Push to dictate text.', false),
+        TXT('voicePttDictateKey', 'PTT dictate key', 'Hotkey for push-to-talk dictation.', '', { mono: true, placeholder: 'F14' }),
+      ]},
+      { type: 'expand-group', id: 'voice-assistant-advanced', label: 'Voice assistant', items: [
+        T('voiceL2Enabled', 'Voice assistant', 'Talk back and forth with an AI assistant that has context about what\'s on screen and can grab more context.', false),
+        T('voiceL3Enabled', 'Assistant advanced (L3)', 'Deeper assistant mode using a bigger model.', false, { isLab: true }),
+        T('voiceReportBackEnabled', 'Voice report-back', 'The assistant speaks the AI\'s response aloud after each voice command result.', false),
+      ]},
+      { type: 'expand-group', id: 'voice-costs-advanced', label: 'Voice cost caps', items: [
+        NUM('sttDailyCap', 'STT daily cap (USD)', 'Master daily spend cap on speech-to-text calls.', 5, { min: 0, max: 100 }),
+        NUM('voiceL2DailyCap', 'Assistant daily cap (USD)', 'Daily spend cap for the assistant.', 1, { min: 0, max: 100 }),
+        NUM('voiceL3DailyCap', 'L3 daily cap (USD)', 'Daily spend cap for L3.', 1, { min: 0, max: 100 }),
+        NUM('voiceReportBackCap', 'Report-back daily cap (USD)', 'Daily spend cap for report-back.', 1, { min: 0, max: 100 }),
+      ]},
     ],
     'TTS (Read Aloud)': [
       T('ttsEnabled', 'Enable TTS', 'Read AI messages aloud.', false),
@@ -1254,28 +1274,38 @@ SECTIONS['input-voice'] = {
           { value: 'elevenlabs', label: 'ElevenLabs' },
           { value: 'speechify', label: 'Speechify (Simba)' },
         ], 'fish-audio'),
-      SEL('elevenlabsVoiceId', 'ElevenLabs voice', 'When using ElevenLabs.',
-        ['Rachel (21m00Tcm4TlvDq8ikWAM)', 'Domi', 'Bella', 'Antoni', 'Josh', 'Arnold'], 'Rachel (21m00Tcm4TlvDq8ikWAM)'),
-      SEL('speechifyVoiceId', 'Speechify voice', 'When using Speechify.',
-        ['alec', 'sam', 'nova', 'grace'], 'alec'),
-      SEL('grokVoiceId', 'Grok voice', 'When using xAI Grok TTS.',
-        ['eve', 'ada', 'nova', 'sol'], 'eve'),
-      NUM('ttsSpeed', 'Playback speed', 'Voice speed (1.0 = normal).', 1, { min: 0.5, max: 2 }),
-      NUM('ttsVolume', 'Volume (0-1)', 'Volume level.', 0.8, { min: 0, max: 1 }),
       T('ttsAutoRead', 'Auto-read AI messages', 'Read every AI reply aloud automatically. Off = manual only.', false),
-      NUM('ttsMaxChars', 'Max characters per utterance', 'Cap on how much text TTS speaks at once. Longer messages get truncated.', 2000, { min: 100, max: 10000 }),
-      SEL('ttsSummarizationMode', 'Long-message handling', 'What to do when the message exceeds max characters.',
-        [{ value: 'verbatim', label: 'Verbatim (truncate)' }, { value: 'summarize', label: 'Summarize before reading' }, { value: 'auto', label: 'Auto (choose per message)' }], 'auto'),
-      NUM('ttsSummarizationThreshold', 'Summarize when longer than', 'Character threshold above which the message is summarized (when mode is auto).', 500, { min: 100, max: 5000 }),
-      NUM('ttsDailyCap', 'TTS daily cap (USD)', 'Daily spend cap for TTS calls.', 5, { min: 0, max: 100 }),
+      { type: 'expand-group', id: 'tts-voices-advanced', label: 'Voice by provider', items: [
+        SEL('elevenlabsVoiceId', 'ElevenLabs voice', 'When using ElevenLabs.',
+          ['Rachel (21m00Tcm4TlvDq8ikWAM)', 'Domi', 'Bella', 'Antoni', 'Josh', 'Arnold'], 'Rachel (21m00Tcm4TlvDq8ikWAM)'),
+        SEL('speechifyVoiceId', 'Speechify voice', 'When using Speechify.',
+          ['alec', 'sam', 'nova', 'grace'], 'alec'),
+        SEL('grokVoiceId', 'Grok voice', 'When using xAI Grok TTS.',
+          ['eve', 'ada', 'nova', 'sol'], 'eve'),
+      ]},
+      { type: 'expand-group', id: 'tts-playback-advanced', label: 'Playback settings', items: [
+        NUM('ttsSpeed', 'Playback speed', 'Voice speed (1.0 = normal).', 1, { min: 0.5, max: 2 }),
+        NUM('ttsVolume', 'Volume (0-1)', 'Volume level.', 0.8, { min: 0, max: 1 }),
+      ]},
+      { type: 'expand-group', id: 'tts-long-messages-advanced', label: 'Long message handling', items: [
+        NUM('ttsMaxChars', 'Max characters per utterance', 'Cap on how much text TTS speaks at once. Longer messages get truncated.', 2000, { min: 100, max: 10000 }),
+        SEL('ttsSummarizationMode', 'Long-message handling', 'What to do when the message exceeds max characters.',
+          [{ value: 'verbatim', label: 'Verbatim (truncate)' }, { value: 'summarize', label: 'Summarize before reading' }, { value: 'auto', label: 'Auto (choose per message)' }], 'auto'),
+        NUM('ttsSummarizationThreshold', 'Summarize when longer than', 'Character threshold above which the message is summarized (when mode is auto).', 500, { min: 100, max: 5000 }),
+      ]},
+      { type: 'expand-group', id: 'tts-cost-advanced', label: 'TTS cost caps', items: [
+        NUM('ttsDailyCap', 'TTS daily cap (USD)', 'Daily spend cap for TTS calls.', 5, { min: 0, max: 100 }),
+      ]},
       HDR('Spoken Narration'),
       T('narrationEnabled', 'Spoken narration mode', 'A spoken-audio recap of each completed reply — the audio sibling of Plain Speak.', false, { isLab: true }),
       SEG('narrationMode', 'Narration mode', 'How narration plays.',
         [{ value: 'off', label: 'Off' }, { value: 'auto', label: 'Auto' }, { value: 'click', label: 'On click' }], 'click'),
-      NUM('narrationPlaybackRate', 'Narration playback rate', 'Speed of narration playback.', 1, { min: 0.5, max: 2 }),
-      T('narrationShowReadView', 'Show read view', 'Show the narration script view alongside playback.', true),
-      T('narrationVoiceReplyAutoSend', 'Voice reply auto-send', 'After narration, the mic opens for you to reply by voice; auto-send when you finish speaking.', false),
-      NUM('narrationDailyCap', 'Narration daily cap (USD)', 'Daily spend cap for narration.', 2, { min: 0, max: 100 }),
+      { type: 'expand-group', id: 'narration-advanced', label: 'Advanced narration', items: [
+        NUM('narrationPlaybackRate', 'Narration playback rate', 'Speed of narration playback.', 1, { min: 0.5, max: 2 }),
+        T('narrationShowReadView', 'Show read view', 'Show the narration script view alongside playback.', true),
+        T('narrationVoiceReplyAutoSend', 'Voice reply auto-send', 'After narration, the mic opens for you to reply by voice; auto-send when you finish speaking.', false),
+        NUM('narrationDailyCap', 'Narration daily cap (USD)', 'Daily spend cap for narration.', 2, { min: 0, max: 100 }),
+      ]},
     ],
     'Wake Words': [
       T('wakeWordDetection', 'Wake word detection', 'Say "Hey Jarvis" or "Computer" to activate voice commands hands-free.', false),
@@ -1519,18 +1549,24 @@ SECTIONS.apps = {
     'Tasks': [
       T('tasksV2Enabled', 'Enable Tasks V2', 'Keyboard-first task outliner with AI breakdown and Right-Now suggestion.', false, { isLab: true }),
       T('tasksAutoCapitalize', 'Auto-capitalize task titles', 'Capitalize the first word and the start of each sentence as you type — skips URLs, file paths, and abbreviations.', true),
-      T('tasksCompactDensity', 'Compact density', 'Tighter row spacing for high task counts.', false),
-      T('tasksHideCompleted', 'Hide completed', 'Hide completed tasks by default.', false),
-      T('tasksShowCheckboxes', 'Show checkboxes', 'Show the checkbox on each task row.', true),
       SEG('tasksQuickAddPosition', 'Quick add position', 'Where new quick-added tasks land.',
         [{ value: 'top', label: 'Top' }, { value: 'bottom', label: 'Bottom' }], 'top'),
-      T('tasksRightNowAi', 'Right Now AI', 'AI picks the best task to do right now, based on your patterns.', true),
-      NUM('tasksRightNowCap', 'Right Now daily cap (USD)', 'Daily cost cap for Right Now AI.', 0.5, { min: 0 }),
-      T('tasksBreakdownNudges', 'Breakdown nudges', 'Suggest breaking down large tasks into steps.', false),
-      T('tasksInterviewEnabled', 'AI breakdown interview', 'When you accept a nudge, an AI interviews you to break down the task.', true),
-      T('tasksPlanMyDay', 'Plan My Day', 'A morning ritual: review priorities, pick today\'s focus.', false),
-      T('tasksCloseoutAutoOpen', 'Close-out ritual auto-open', 'Auto-open the evening close-out ritual at your daily journal time.', true),
-      T('tasksDelegationEnabled', 'Delegation to background agent', 'Hand tasks to a background agent that drafts them for review.', false, { isLab: true }),
+      { type: 'expand-group', id: 'tasks-display-advanced', label: 'List display', items: [
+        T('tasksCompactDensity', 'Compact density', 'Tighter row spacing for high task counts.', false),
+        T('tasksHideCompleted', 'Hide completed', 'Hide completed tasks by default.', false),
+        T('tasksShowCheckboxes', 'Show checkboxes', 'Show the checkbox on each task row.', true),
+      ]},
+      { type: 'expand-group', id: 'tasks-ai-advanced', label: 'AI features', items: [
+        T('tasksRightNowAi', 'Right Now AI', 'AI picks the best task to do right now, based on your patterns.', true),
+        T('tasksBreakdownNudges', 'Breakdown nudges', 'Suggest breaking down large tasks into steps.', false),
+        T('tasksInterviewEnabled', 'AI breakdown interview', 'When you accept a nudge, an AI interviews you to break down the task.', true),
+        T('tasksDelegationEnabled', 'Delegation to background agent', 'Hand tasks to a background agent that drafts them for review.', false, { isLab: true }),
+        NUM('tasksRightNowCap', 'Right Now daily cap (USD)', 'Daily cost cap for Right Now AI.', 0.5, { min: 0 }),
+      ]},
+      { type: 'expand-group', id: 'tasks-rituals-advanced', label: 'Daily rituals', items: [
+        T('tasksPlanMyDay', 'Plan My Day', 'A morning ritual: review priorities, pick today\'s focus.', false),
+        T('tasksCloseoutAutoOpen', 'Close-out ritual auto-open', 'Auto-open the evening close-out ritual at your daily journal time.', true),
+      ]},
     ],
     'Alarms & Pomodoro': [
       T('alarmsEnabled', 'Enable Alarms', 'Schedule, repeat, and assertively ring alarms across Omniscio.', false),
@@ -1539,11 +1575,13 @@ SECTIONS.apps = {
         [{ value: 'modal', label: 'Modal (blocks the app)' }, { value: 'banner', label: 'Banner (with sound)' }, { value: 'silent-banner', label: 'Silent banner' }], 'modal'),
       SEL('alarmsDefaultSound', 'Default alarm sound', 'Sound for new alarms.',
         ['mission-alert', 'chime', 'soft-bell', 'attention'], 'mission-alert'),
-      SEL('alarmsDefaultSnooze', 'Default snooze (minutes)', 'Default snooze duration when you tap Snooze.',
-        ['5', '9', '15', '30'], '9'),
-      NUM('alarmsMaxRinging', 'Max ringing (minutes)', 'How long an alarm will keep ringing before auto-stopping.', 15, { min: 1, max: 60 }),
-      T('alarmsPierceFocusMode', 'Pierce Focus Mode', 'Alarms ring even when Focus Mode is on.', true),
-      T('alarmsBringToForeground', 'Bring to foreground', 'Focus the app when an alarm fires.', true),
+      { type: 'expand-group', id: 'alarms-behavior-advanced', label: 'Ring behavior', items: [
+        SEL('alarmsDefaultSnooze', 'Default snooze (minutes)', 'Default snooze duration when you tap Snooze.',
+          ['5', '9', '15', '30'], '9'),
+        NUM('alarmsMaxRinging', 'Max ringing (minutes)', 'How long an alarm will keep ringing before auto-stopping.', 15, { min: 1, max: 60 }),
+        T('alarmsPierceFocusMode', 'Pierce Focus Mode', 'Alarms ring even when Focus Mode is on.', true),
+        T('alarmsBringToForeground', 'Bring to foreground', 'Focus the app when an alarm fires.', true),
+      ]},
       HDR('Pomodoro'),
       T('pomodoroAutoEnableFocus', 'Auto-enable Focus Mode during Pomodoro', 'Turn on Focus Mode during a Pomodoro session, back off after.', true),
       T('pomodoroScheduleEnabled', 'Show Pomodoro schedule in inbox', 'Post Pomodoro phase transitions to the inbox.', true),
@@ -1569,29 +1607,53 @@ SECTIONS.apps = {
     ],
     'PM Boards': [
       T('missionControlEnabled', 'Enable Mission Control (native PM boards)', 'The built-in project-management board — items, columns, sprints, agent-linked tasks.', false, { isLab: true }),
-      SEL('pmColorMode', 'PM color mode', 'Light/dark for PM only.',
-        [{ value: 'system', label: 'System' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }], 'system'),
-      SEL('pmSetupPreset', 'Setup preset', 'Pre-configured board template.',
-        ['tasks', 'projects', 'operations', 'first-agent-board', 'trello', 'jira', 'asana', 'linear', 'notion', 'clickup', 'airtable', 'engineering-linear', 'engineering-jira'], 'projects'),
       T('pmInboxEnabled', 'PM inbox items', 'Route PM events into the unified inbox.', true),
-      T('pmInboxDigestMode', 'Digest mode (bundle PM events)', 'Instead of per-event inbox rows, get one PM digest.', false),
-      T('pmInboxQuietHoursEnabled', 'Quiet hours', 'Suppress PM inbox items during specified hours.', false),
-      TXT('pmInboxQuietStart', 'Quiet hours start', 'Start of quiet window (HH:MM).', '22:00'),
-      TXT('pmInboxQuietEnd', 'Quiet hours end', 'End of quiet window (HH:MM).', '7:00'),
       T('pmCalendarOverlay', 'Calendar overlay', 'Show PM due dates and sprint timelines on your calendar.', true),
+      { type: 'expand-group', id: 'pm-mc-advanced', label: 'Mission Control setup', items: [
+        SEL('pmColorMode', 'PM color mode', 'Light/dark for PM only.',
+          [{ value: 'system', label: 'System' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }], 'system'),
+        SEL('pmSetupPreset', 'Setup preset', 'Pre-configured board template.',
+          ['tasks', 'projects', 'operations', 'first-agent-board', 'trello', 'jira', 'asana', 'linear', 'notion', 'clickup', 'airtable', 'engineering-linear', 'engineering-jira'], 'projects'),
+      ]},
+      { type: 'expand-group', id: 'pm-inbox-advanced', label: 'PM inbox behavior', items: [
+        T('pmInboxDigestMode', 'Digest mode (bundle PM events)', 'Instead of per-event inbox rows, get one PM digest.', false),
+        T('pmInboxQuietHoursEnabled', 'Quiet hours', 'Suppress PM inbox items during specified hours.', false),
+        TXT('pmInboxQuietStart', 'Quiet hours start', 'Start of quiet window (HH:MM).', '22:00'),
+        TXT('pmInboxQuietEnd', 'Quiet hours end', 'End of quiet window (HH:MM).', '7:00'),
+      ]},
       HDR('Board integrations'),
-      T('trelloEnabled', 'Trello', 'View and manage Trello boards.', false),
-      T('jiraBoardEnabled', 'Jira', 'View and work Jira boards.', false),
-      TXT('jiraSiteUrl', 'Jira site URL', 'Your Atlassian site.', '', { placeholder: 'https://your-org.atlassian.net' }),
-      TXT('jiraEmail', 'Jira email', 'Your Atlassian email for API auth.', ''),
-      T('linearBoardEnabled', 'Linear', 'View and work Linear teams.', false),
-      T('asanaBoardEnabled', 'Asana', 'View and work Asana projects.', false),
-      T('notionBoardEnabled', 'Notion', 'View and work Notion databases.', false),
-      T('clickupEnabled', 'ClickUp', 'View and manage ClickUp tasks.', false),
-      T('airtableEnabled', 'Airtable', 'View and manage Airtable bases.', false),
-      T('mondayCloudEnabled', 'Monday.com', 'View and work Monday.com boards.', false),
-      T('ollertEnabled', 'Ollert', 'Native Kanban issue tracker.', false, { isLab: true }),
-      T('arijEnabled', 'Arij', 'Native Jira-style issue tracker with agent-linked issues.', false, { isLab: true }),
+      { type: 'expand-group', id: 'pm-trello-advanced', label: 'Trello', items: [
+        T('trelloEnabled', 'Enable Trello', 'View and manage Trello boards.', false),
+      ]},
+      { type: 'expand-group', id: 'pm-jira-advanced', label: 'Jira', items: [
+        T('jiraBoardEnabled', 'Enable Jira', 'View and work Jira boards.', false),
+        TXT('jiraSiteUrl', 'Jira site URL', 'Your Atlassian site.', '', { placeholder: 'https://your-org.atlassian.net' }),
+        TXT('jiraEmail', 'Jira email', 'Your Atlassian email for API auth.', ''),
+      ]},
+      { type: 'expand-group', id: 'pm-linear-advanced', label: 'Linear', items: [
+        T('linearBoardEnabled', 'Enable Linear', 'View and work Linear teams.', false),
+      ]},
+      { type: 'expand-group', id: 'pm-asana-advanced', label: 'Asana', items: [
+        T('asanaBoardEnabled', 'Enable Asana', 'View and work Asana projects.', false),
+      ]},
+      { type: 'expand-group', id: 'pm-notion-advanced', label: 'Notion', items: [
+        T('notionBoardEnabled', 'Enable Notion', 'View and work Notion databases.', false),
+      ]},
+      { type: 'expand-group', id: 'pm-clickup-advanced', label: 'ClickUp', items: [
+        T('clickupEnabled', 'Enable ClickUp', 'View and manage ClickUp tasks.', false),
+      ]},
+      { type: 'expand-group', id: 'pm-airtable-advanced', label: 'Airtable', items: [
+        T('airtableEnabled', 'Enable Airtable', 'View and manage Airtable bases.', false),
+      ]},
+      { type: 'expand-group', id: 'pm-monday-advanced', label: 'Monday.com', items: [
+        T('mondayCloudEnabled', 'Enable Monday.com', 'View and work Monday.com boards.', false),
+      ]},
+      { type: 'expand-group', id: 'pm-ollert-advanced', label: 'Ollert (native)', items: [
+        T('ollertEnabled', 'Enable Ollert', 'Native Kanban issue tracker.', false, { isLab: true }),
+      ]},
+      { type: 'expand-group', id: 'pm-arij-advanced', label: 'Arij (native)', items: [
+        T('arijEnabled', 'Enable Arij', 'Native Jira-style issue tracker with agent-linked issues.', false, { isLab: true }),
+      ]},
     ],
     'Team Chat': [
       T('teamChatEnabled', 'Enable Team Chat', 'Built-in team chat (channels + DMs) for your company, delivered in real time via the cloud.', false, { isLab: true }),
@@ -1936,18 +1998,24 @@ SECTIONS.sessions = {
     ],
     'Display': [
       T('hideAsides', 'Hide asides by default', 'Fold agent side-commentary (thinking, tool output) into a collapsed activity row by default.', false),
-      T('foldAutoWaitNotices', 'Fold repeated auto-wait notices', 'Fold repeated "Auto-wait timed out…" / "Wait timer reset…" rows into a single "Auto-waited N×" badge.', false),
-      T('hideAutoWaited', 'Hide auto-waited unless final', 'Collapse repeated auto-waited turns to a one-line marker, keeping only the latest visible.', false),
-      T('hideBackgroundAck', 'Hide background-ack turns', 'Collapse short "background acknowledgment" turns (like "Tests green, waiting on lint") to a one-line marker.', false),
       T('showSubagentActivity', 'Show subagent activity', 'Show a chip when the agent spawns sub-agents (Task tool). Off by default so the surface stays opt-in.', false),
       T('showEndedSessions', 'Show ended sessions', 'Keep ended sessions visible in the sidebar. Off = they\'re hidden.', true),
-      T('showSessionCloseBtn', 'Show session close button', 'Show the × close button in the session header. Off = close via Ctrl+W or middle-click only.', true),
-      T('showContextIndicator', 'Show session context indicator', 'Show the context-percent ring in the session header.', false),
-      T('showSessionVoiceBtn', 'Show session voice button', 'Show the voice/TTS speaker button in the session header. Requires TTS enabled.', false),
-      T('showComposerAttachBtn', 'Show composer attach button', 'Show the attach (paperclip) button in the chat composer.', true),
-      T('showComposerQuickReplies', 'Show composer quick-replies button', 'Show the quick-replies picker button in the chat composer.', true),
-      T('moreRepliesBelowIndicator', '"More replies below" indicator', 'Show a quiet pill when real agent replies sit below the viewport, hidden under trailing muted markers.', true),
-      T('isolatedComposer', 'Isolated composer (faster typing)', 'The chat composer owns its draft value locally so a keystroke re-renders only the textarea instead of the entire session panel.', true),
+      { type: 'expand-group', id: 'display-collapse-advanced', label: 'Chat collapse rules', items: [
+        T('foldAutoWaitNotices', 'Fold repeated auto-wait notices', 'Fold repeated "Auto-wait timed out…" / "Wait timer reset…" rows into a single "Auto-waited N×" badge.', false),
+        T('hideAutoWaited', 'Hide auto-waited unless final', 'Collapse repeated auto-waited turns to a one-line marker, keeping only the latest visible.', false),
+        T('hideBackgroundAck', 'Hide background-ack turns', 'Collapse short "background acknowledgment" turns (like "Tests green, waiting on lint") to a one-line marker.', false),
+        T('moreRepliesBelowIndicator', '"More replies below" indicator', 'Show a quiet pill when real agent replies sit below the viewport, hidden under trailing muted markers.', true),
+      ]},
+      { type: 'expand-group', id: 'display-header-advanced', label: 'Session header buttons', items: [
+        T('showSessionCloseBtn', 'Show session close button', 'Show the × close button in the session header. Off = close via Ctrl+W or middle-click only.', true),
+        T('showContextIndicator', 'Show session context indicator', 'Show the context-percent ring in the session header.', false),
+        T('showSessionVoiceBtn', 'Show session voice button', 'Show the voice/TTS speaker button in the session header. Requires TTS enabled.', false),
+      ]},
+      { type: 'expand-group', id: 'display-composer-advanced', label: 'Composer buttons', items: [
+        T('showComposerAttachBtn', 'Show composer attach button', 'Show the attach (paperclip) button in the chat composer.', true),
+        T('showComposerQuickReplies', 'Show composer quick-replies button', 'Show the quick-replies picker button in the chat composer.', true),
+        T('isolatedComposer', 'Isolated composer (faster typing)', 'The chat composer owns its draft value locally so a keystroke re-renders only the textarea instead of the entire session panel.', true),
+      ]},
     ],
     'Waiting & Auto-Flow': [
       INFO('Waiting flow', 'Controls what Omniscio does when the agent pauses for something (a build, tests, a long-running command) — before flipping the session to needs-you.'),
@@ -2243,7 +2311,7 @@ function renderSetting(s) {
     const count = (s.items || []).length;
     return `
       <div id="expand-bar-${s.id}" class="expand-bar ${isOpen ? 'open' : ''}" onclick="toggleExpandGroup('${s.id}')">
-        <span class="expand-bar-label">${s.label}<span class="expand-bar-count">${count} option${count === 1 ? '' : 's'}</span></span>
+        <span class="expand-bar-label">${s.label}<span class="expand-bar-count">(${count})</span></span>
         <span class="expand-bar-chevron">${ICONS.chevronDown}</span>
       </div>
       <div id="expand-content-${s.id}" class="expand-content ${isOpen ? '' : 'collapsed'}">
