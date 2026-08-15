@@ -53,7 +53,7 @@
     text-transform: uppercase; z-index: 100; pointer-events: none;
   }
 
-  /* Settings panel container */
+  /* Settings panel container — fills the full window width */
   .settings-panel {
     display: flex;
     flex: 1;
@@ -62,8 +62,6 @@
     border-radius: 14px;
     overflow: hidden;
     box-shadow: var(--shadow-lg);
-    max-width: 1440px;
-    margin: 0 auto;
     width: 100%;
   }
 
@@ -504,11 +502,47 @@
     font-size: 13px;
     padding: 8px 12px;
     outline: none;
-    width: 100px;
+    width: 110px;
     text-align: right;
     transition: border-color 0.12s;
+    -moz-appearance: textfield;
   }
   .number-input:focus { border-color: var(--accent-border); }
+  /* Hide native spinner arrows (they render as bright white on dark UI and overlap the value) */
+  .number-input::-webkit-inner-spin-button,
+  .number-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+  }
+  /* Custom spinner buttons that match the dark UI */
+  .num-wrap { position: relative; display: inline-flex; }
+  .num-wrap .number-input { padding-right: 28px; }
+  .num-spin {
+    position: absolute;
+    right: 4px;
+    top: 4px;
+    bottom: 4px;
+    width: 20px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .num-spin button {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: background 0.1s, color 0.1s;
+  }
+  .num-spin button:hover { background: var(--bg-hover); color: var(--text); }
+  .num-spin svg { width: 10px; height: 10px; }
 
   /* Button (action) */
   .btn {
@@ -649,6 +683,104 @@
   }
   .theme-card.selected .theme-check { display: flex; }
 
+  /* Distinct theme thumbnail per theme value */
+  .theme-preview[data-theme] { position: relative; }
+  .theme-preview[data-theme="glass"] { background: linear-gradient(135deg, rgba(122,111,255,0.18), rgba(91,227,255,0.08)); }
+  .theme-preview[data-theme="glass"] .tp-main { background: rgba(255,255,255,0.09); backdrop-filter: blur(4px); }
+  .theme-preview[data-theme="linear"] { background: #0e0f13; }
+  .theme-preview[data-theme="linear"] .tp-side { background: rgba(255,255,255,0.03); }
+  .theme-preview[data-theme="linear"] .tp-main { background: transparent; border: 1px solid rgba(255,255,255,0.06); }
+  .theme-preview[data-theme="warm-charcoal"] { background: #1c1712; }
+  .theme-preview[data-theme="warm-charcoal"] .tp-side { background: rgba(212,165,116,0.15); }
+  .theme-preview[data-theme="warm-charcoal"] .tp-main { background: rgba(212,165,116,0.05); }
+  .theme-preview[data-theme="aurora"] { background: radial-gradient(circle at 30% 40%, rgba(76,201,240,0.35), transparent 55%), radial-gradient(circle at 70% 60%, rgba(155,116,232,0.35), transparent 55%), #0a0b14; }
+  .theme-preview[data-theme="aurora"] .tp-main { background: rgba(255,255,255,0.04); }
+  .theme-preview[data-theme="soft"] { background: #14161c; }
+  .theme-preview[data-theme="soft"] .tp-main { background: rgba(255,255,255,0.04); box-shadow: 0 4px 12px rgba(0,0,0,0.4) inset; }
+  .theme-preview[data-theme="neon"] { background: #000; }
+  .theme-preview[data-theme="neon"] .tp-side { background: rgba(255,255,255,0.03); border-right: 1px solid rgba(255,0,200,0.4); box-shadow: 2px 0 8px rgba(255,0,200,0.3); }
+  .theme-preview[data-theme="neon"] .tp-main { background: transparent; }
+  .theme-preview[data-theme="spotify"] { background: #0e0e0e; }
+  .theme-preview[data-theme="spotify"] .tp-side { background: rgba(30,215,96,0.12); border-radius: 6px; }
+  .theme-preview[data-theme="spotify"] .tp-main { background: rgba(255,255,255,0.03); border-radius: 8px; }
+  .theme-preview[data-theme="luxury"] { background: #0d0d0f; }
+  .theme-preview[data-theme="luxury"] .tp-side { background: transparent; border-right: 1px solid rgba(212,175,55,0.4); }
+  .theme-preview[data-theme="luxury"] .tp-main { background: transparent; }
+  .theme-preview[data-theme="luxury"] .tp-accent { background: linear-gradient(90deg, rgba(212,175,55,0.9), transparent); height: 1px; }
+  .theme-preview[data-theme="gradient"] { background: linear-gradient(180deg, #2a1957, #4a1a5c 70%, #a71e6a); }
+  .theme-preview[data-theme="gradient"] .tp-side { background: rgba(255,255,255,0.08); }
+  .theme-preview[data-theme="gradient"] .tp-main { background: rgba(255,255,255,0.04); }
+  .theme-preview[data-theme="neumorphic"] { background: #1a1c22; }
+  .theme-preview[data-theme="neumorphic"] .tp-side { background: #1e2028; box-shadow: inset 2px 2px 4px rgba(0,0,0,0.5), inset -1px -1px 2px rgba(255,255,255,0.03); }
+  .theme-preview[data-theme="neumorphic"] .tp-main { background: #1e2028; box-shadow: 3px 3px 6px rgba(0,0,0,0.5), -1px -1px 2px rgba(255,255,255,0.03); }
+  .theme-preview[data-theme="frosted-tiers"] { background: #0a1220; }
+  .theme-preview[data-theme="frosted-tiers"] .tp-side { background: rgba(90,150,220,0.15); backdrop-filter: blur(3px); }
+  .theme-preview[data-theme="frosted-tiers"] .tp-main { background: rgba(90,150,220,0.05); border: 1px solid rgba(90,150,220,0.15); }
+  .theme-preview[data-theme="vercel"] { background: #000; }
+  .theme-preview[data-theme="vercel"] .tp-side { background: transparent; border-right: 1px solid rgba(255,255,255,0.15); }
+  .theme-preview[data-theme="vercel"] .tp-main { background: transparent; }
+  .theme-preview[data-theme="vercel"] .tp-accent { background: #fff; height: 1px; }
+  .theme-preview[data-theme="liquid"] { background: linear-gradient(135deg, rgba(155,116,232,0.2), rgba(90,150,220,0.15)); backdrop-filter: blur(6px); }
+  .theme-preview[data-theme="liquid"] .tp-side { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); }
+  .theme-preview[data-theme="liquid"] .tp-main { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); }
+
+  /* Chat card style — live preview */
+  .chat-picker {
+    display: flex; flex-direction: column; gap: 16px; width: 100%;
+  }
+  .chat-preview {
+    background: linear-gradient(180deg, rgba(122,111,255,0.05), transparent);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 10px;
+    min-height: 140px;
+  }
+  .chat-preview-row {
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .chat-preview-row.user { flex-direction: row-reverse; }
+  .chat-preview-avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--accent-soft);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: var(--accent);
+  }
+  .chat-preview-row.user .chat-preview-avatar { background: rgba(255,255,255,0.1); color: var(--text-muted); }
+  .chat-preview-card {
+    padding: 10px 14px;
+    max-width: 60%;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text);
+    transition: background 0.15s, box-shadow 0.15s, border 0.15s, backdrop-filter 0.15s;
+  }
+  /* Flat */
+  .chat-preview[data-depth="flat"] .chat-preview-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  /* Soft */
+  .chat-preview[data-depth="soft"] .chat-preview-card {
+    background: var(--bg-card);
+    border: 1px solid transparent;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.35), 0 1px 3px rgba(0,0,0,0.25);
+    backdrop-filter: none;
+  }
+  /* Glass */
+  .chat-preview[data-depth="glass"] .chat-preview-card {
+    background: linear-gradient(135deg, rgba(122,111,255,0.14), rgba(91,227,255,0.06));
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(122,111,255,0.15), inset 0 1px 0 rgba(255,255,255,0.06);
+    backdrop-filter: blur(10px);
+  }
+
   /* Info card */
   .info-card {
     background: rgba(123, 107, 255, 0.06);
@@ -673,113 +805,92 @@
   }
 
   /* Home page */
-  .home-title {
-    font-size: 26px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    margin: 0 0 8px;
+  /* Home page — hero search + two sections, strong hierarchy */
+  .home-hero {
+    max-width: 620px;
+    margin: 40px auto 64px;
+    text-align: center;
   }
-  .home-subtitle {
-    color: var(--text-muted);
-    font-size: 13px;
-    margin: 0 0 20px;
+  .home-search-wrap {
+    position: relative;
+    margin: 0 auto;
   }
   .home-search {
     width: 100%;
     background: var(--bg-input);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 18px 14px 44px;
-    font-size: 15px;
+    border-radius: 14px;
+    padding: 18px 22px 18px 52px;
+    font-size: 16px;
     color: var(--text);
     font-family: inherit;
     outline: none;
-    margin-bottom: 8px;
-    position: relative;
+    transition: border-color 0.15s, background 0.15s;
   }
-  .home-search-wrap { position: relative; margin-bottom: 24px; }
+  .home-search:focus { border-color: var(--border-strong); background: var(--bg-hover); }
+  .home-search::placeholder { color: var(--text-dim); }
   .home-search-icon {
-    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
-    color: var(--text-dim); width: 18px; height: 18px;
+    position: absolute; left: 20px; top: 50%; transform: translateY(-50%);
+    color: var(--text-dim); width: 20px; height: 20px;
+    pointer-events: none;
   }
-  .home-section-title {
-    font-size: 15px;
+  .home-search-hint {
+    color: var(--text-dim);
+    font-size: 12px;
+    margin: 12px 0 0;
+    letter-spacing: 0.01em;
+  }
+  .home-section-label {
+    font-size: 11px;
     font-weight: 600;
-    margin: 20px 0 12px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 48px 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
   }
+  .home-section-label:first-of-type { margin-top: 0; }
+
   .popular-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    margin-bottom: 24px;
+    gap: 10px;
   }
   .popular-card {
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 10px;
     padding: 14px 16px;
     cursor: pointer;
     transition: border-color 0.12s, background 0.12s;
   }
   .popular-card:hover { border-color: var(--border-strong); background: var(--bg-hover); }
-  .popular-icon {
-    width: 20px; height: 20px;
-    color: var(--accent);
-    margin-bottom: 8px;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .popular-title { font-size: 13px; font-weight: 500; margin: 0 0 2px; }
-  .popular-desc { font-size: 12px; color: var(--text-muted); margin: 0; line-height: 1.4; }
+  .popular-title { font-size: 13px; font-weight: 600; margin: 0 0 3px; color: var(--text); }
+  .popular-desc { font-size: 12px; color: var(--text-muted); margin: 0; line-height: 1.45; }
 
-  .home-row-2col {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 24px;
+  .recent-list {
+    display: flex; flex-direction: column;
   }
-  .home-widget {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 16px;
-  }
-  .home-widget-header {
-    font-size: 12px;
-    color: var(--text-muted);
-    margin-bottom: 8px;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .home-widget-body { font-size: 13px; }
   .recent-row {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 6px 0; cursor: pointer; border-radius: 6px;
-  }
-  .recent-name { color: var(--text); }
-  .recent-time { color: var(--text-dim); font-size: 12px; }
-
-  .browse-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-  }
-  .browse-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px;
+    padding: 14px 4px;
     cursor: pointer;
-    transition: border-color 0.12s;
+    border-top: 1px solid var(--border);
+    transition: color 0.12s;
   }
-  .browse-card:hover { border-color: var(--border-strong); }
-  .browse-title { font-size: 14px; font-weight: 600; margin: 0 0 3px; }
-  .browse-desc { font-size: 12px; color: var(--text-muted); margin: 0 0 10px; }
-  .browse-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-  .browse-tag {
-    background: var(--bg-input);
-    color: var(--text-muted);
-    font-size: 11px;
-    padding: 3px 8px;
-    border-radius: 4px;
+  .recent-row:first-child { border-top: none; }
+  .recent-row:hover .recent-name,
+  .recent-row:hover .recent-path { color: var(--text); }
+  .recent-name {
+    font-size: 14px;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .recent-path {
+    font-size: 12px;
+    color: var(--text-dim);
+    transition: color 0.12s;
   }
 
   /* CLI approval group */
@@ -1034,8 +1145,10 @@ const SECTIONS = {
           ],
           default: 'glass',
         },
-        SEG('chatDepth', 'Chat card style', 'How chat cards are rendered — flat, softly shadowed, or with glassy elevation.',
-          [{ value: 'flat', label: 'Flat' }, { value: 'soft', label: 'Soft' }, { value: 'glass', label: 'Glass' }], 'soft'),
+        { type: 'chat-picker', id: 'chatDepth', label: 'Chat card style',
+          desc: 'How chat cards are rendered — flat, softly shadowed, or with glassy elevation.',
+          options: [{ value: 'flat', label: 'Flat' }, { value: 'soft', label: 'Soft' }, { value: 'glass', label: 'Glass' }],
+          default: 'soft' },
         T('structuredProse', 'Show structured agent prose inline', 'Show the agent\'s in-between commentary (headings, lists, longer prose) as regular message bubbles instead of folding it into the activity row.', true),
         T('gitBranch', 'Show current git branch in header', 'Display the active git branch next to the session name. Can be disabled per hub.', true),
         T('statusShapes', 'Status shape icons', 'Show a small shape icon on session status dots (a bell for needs-you, a question bubble for a question) so status is readable without relying on color alone.', true),
@@ -2325,7 +2438,7 @@ function renderSetting(s) {
   const labBadge = s.isLab ? '<span class="pill-badge badge-lab">Lab</span>' : '';
   const restartBadge = s.requiresRestart ? '<span class="pill-badge badge-restart">Restart</span>' : '';
   const badges = advBadge + newBadge + labBadge + restartBadge;
-  const stacked = ['card-grid', 'radio', 'hotkey-list'].includes(s.type) ||
+  const stacked = ['card-grid', 'radio', 'hotkey-list', 'chat-picker'].includes(s.type) ||
                   (s.type === 'text' && (s.mono || s.long));
   const stackedClass = stacked ? ' stacked' : '';
   const advClass = s.advanced ? ' advanced' : '';
@@ -2362,7 +2475,13 @@ function renderSetting(s) {
       control = `<input class="text-input ${s.mono ? 'mono' : ''}" type="text" value="${v || ''}" placeholder="${s.placeholder || ''}" onchange="handleText('${s.id}', this.value)" />`;
       break;
     case 'number':
-      control = `<input class="number-input" type="number" value="${v}" ${s.min != null ? `min="${s.min}"` : ''} ${s.max != null ? `max="${s.max}"` : ''} onchange="handleText('${s.id}', this.value)" />`;
+      control = `<div class="num-wrap">
+        <input class="number-input" type="number" value="${v}" ${s.min != null ? `min="${s.min}"` : ''} ${s.max != null ? `max="${s.max}"` : ''} oninput="handleText('${s.id}', this.value)" />
+        <div class="num-spin">
+          <button type="button" aria-label="Increment" onclick="stepNumber(this, 1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 15 12 9 18 15"/></svg></button>
+          <button type="button" aria-label="Decrement" onclick="stepNumber(this, -1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg></button>
+        </div>
+      </div>`;
       break;
     case 'radio':
       control = `<div class="radio-group">
@@ -2387,7 +2506,7 @@ function renderSetting(s) {
       control = `<div class="card-grid">
         ${s.options.map(o => `
           <div class="theme-card ${v === o.value ? 'selected' : ''}" onclick="handleSelect('${s.id}','${o.value}'); rerenderCurrent();">
-            <div class="theme-preview">
+            <div class="theme-preview" data-theme="${o.value}">
               <div class="tp-side"></div>
               <div class="tp-main" style="--tp-color: ${o.color}"><div class="tp-accent"></div></div>
             </div>
@@ -2398,6 +2517,25 @@ function renderSetting(s) {
         `).join('')}
       </div>`;
       break;
+    case 'chat-picker': {
+      const opts = s.options.map(o => `
+        <button class="seg-btn ${v === o.value ? 'active' : ''}" onclick="handleSelect('${s.id}','${o.value}'); rerenderCurrent();">${o.label}</button>
+      `).join('');
+      control = `<div class="chat-picker">
+        <div class="segmented">${opts}</div>
+        <div class="chat-preview" data-depth="${v}">
+          <div class="chat-preview-row user">
+            <div class="chat-preview-avatar">D</div>
+            <div class="chat-preview-card">How's the deploy?</div>
+          </div>
+          <div class="chat-preview-row">
+            <div class="chat-preview-avatar">AI</div>
+            <div class="chat-preview-card">All green — tests passing, shipped to prod at 3:42 PM.</div>
+          </div>
+        </div>
+      </div>`;
+      break;
+    }
     case 'always-on':
       control = `<span class="always-on">Always on</span>`;
       break;
@@ -2445,6 +2583,15 @@ function handleRadio(id, val) {
   setVal(id, val);
   rerenderCurrent();
 }
+function stepNumber(btn, delta) {
+  const input = btn.closest('.num-wrap').querySelector('input');
+  const min = input.min !== '' ? parseFloat(input.min) : -Infinity;
+  const max = input.max !== '' ? parseFloat(input.max) : Infinity;
+  const cur = parseFloat(input.value) || 0;
+  const next = Math.min(max, Math.max(min, cur + delta));
+  input.value = next;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+}
 
 function rerenderCurrent() {
   renderContent();
@@ -2453,40 +2600,41 @@ function rerenderCurrent() {
 // Home page renderer
 function renderHome() {
   return `
-    <h1 class="home-title">Find any setting</h1>
-    <div class="home-search-wrap">
-      <svg class="home-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input class="home-search" placeholder="Search settings..." oninput="filterHome(this.value)" />
-      <p class="home-subtitle" style="margin-top:8px">Try "theme", "notifications", or "shortcuts" — or browse below.</p>
+    <div class="home-hero">
+      <div class="home-search-wrap">
+        <svg class="home-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="home-search" placeholder="Search settings..." oninput="filterHome(this.value)" />
+      </div>
+      <p class="home-search-hint">Try "theme", "notifications", or "shortcuts"</p>
     </div>
 
-    <h2 class="home-section-title">Popular settings</h2>
+    <h2 class="home-section-label">Popular settings</h2>
     <div class="popular-grid">
       ${popularCards()}
     </div>
 
-    <div class="home-row-2col">
-      <div class="home-widget">
-        <div class="home-widget-header"><span>Recently changed</span></div>
-        <div class="home-widget-body">
-          <div class="recent-row" onclick="navigate('integrations')"><span class="recent-name">Gmail Integration</span><span class="recent-time">15d ago</span></div>
-          <div class="recent-row" onclick="navigate('sessions')"><span class="recent-name">Auto-wait minutes</span><span class="recent-time">2d ago</span></div>
-          <div class="recent-row" onclick="navigate('appearance')"><span class="recent-name">Visual Theme → Glassmorphism</span><span class="recent-time">4h ago</span></div>
-        </div>
-      </div>
-      <div class="home-widget">
-        <div class="home-widget-header"><span>Changed from default</span><span style="color:var(--accent);cursor:pointer">11 settings →</span></div>
-        <div class="home-widget-body" style="color:var(--text-muted); font-size:12px">
-          Desktop text size, Mobile text size, Sidebar position, Language, 2 hotkeys, 3 provider toggles, 2 more.
-        </div>
-      </div>
-    </div>
-
-    <h2 class="home-section-title">Browse all settings</h2>
-    <div class="browse-grid">
-      ${browseCards()}
+    <h2 class="home-section-label">Recently viewed</h2>
+    <div class="recent-list">
+      ${recentlyViewed()}
     </div>
   `;
+}
+
+function recentlyViewed() {
+  const items = [
+    { name: 'Visual Theme', path: 'Appearance › Theme & Visual', section: 'appearance', tab: 0 },
+    { name: 'Gmail integration', path: 'Integrations › Communication', section: 'integrations', tab: 0 },
+    { name: 'Auto-wait period', path: 'Sessions › Waiting & Auto-Flow', section: 'sessions', tab: 2 },
+    { name: 'CLI approvals', path: 'Agent Permissions', section: 'agent-permissions', tab: 2 },
+    { name: 'Voice input', path: 'Input & Voice › Voice Input', section: 'input-voice', tab: 2 },
+    { name: 'Backup mirror', path: 'General › Backups & Data', section: 'general', tab: 2 },
+  ];
+  return items.map(i => `
+    <div class="recent-row" onclick="navigate('${i.section}'); setInnerTab('${i.section}', ${i.tab || 0})">
+      <span class="recent-name">${i.name}</span>
+      <span class="recent-path">${i.path}</span>
+    </div>
+  `).join('');
 }
 
 function popularCards() {
@@ -2502,32 +2650,8 @@ function popularCards() {
   ];
   return items.map(i => `
     <div class="popular-card" onclick="navigate('${i.section}'); setInnerTab('${i.section}', ${i.tab || 0})">
-      <div class="popular-icon">${ICONS.settings}</div>
       <p class="popular-title">${i.title}</p>
       <p class="popular-desc">${i.desc}</p>
-    </div>
-  `).join('');
-}
-
-function browseCards() {
-  const items = [
-    { id: 'appearance', title: 'Appearance', desc: 'Theme, sidebar, fonts, motion', tags: ['Theme & Visual', 'Sidebar', 'Text', 'Motion'] },
-    { id: 'general', title: 'General', desc: 'Language, app basics, backups, mobile access', tags: ['Language & Region', 'App basics', 'Backups', 'Mobile', 'Diagnostics'] },
-    { id: 'alerts-inbox', title: 'Alerts & Inbox', desc: 'Notifications, sounds & your inbox', tags: ['Notifications', 'Sounds', 'Inbox sources', 'Focus Mode'] },
-    { id: 'sessions', title: 'Sessions', desc: 'How your agent sessions run', tags: ['Behavior', 'Display', 'Waiting', 'Cost & Context'] },
-    { id: 'ai-accounts', title: 'AI & Accounts', desc: 'Sign-in, models & keys', tags: ['Accounts', 'API Keys', 'AI Coach', 'Prompt rules'] },
-    { id: 'agent-permissions', title: 'Agent Permissions', desc: 'What agents may do on their own', tags: ['Permission level', 'CLI approvals', 'Git guardrails', 'Agent limits'] },
-    { id: 'automations', title: 'Automations', desc: 'Recipes, cron, rules & scheduled runs', tags: ['Recipes', 'Cron', 'Away Mode', 'Nighty Tidy', 'PR Merge Queue'] },
-    { id: 'integrations', title: 'Integrations', desc: 'Outside services Omniscio talks to', tags: ['Communication', 'Storage', 'Calendar', 'Email intake'] },
-    { id: 'apps', title: 'Apps', desc: 'Every built-in mini-app on its own page', tags: ['KMS', 'Writer', 'Meetings', 'Screen Recorder', 'Tasks', 'PM Boards'] },
-    { id: 'input-voice', title: 'Input & Voice', desc: 'Keyboard, hotkeys, voice & TTS', tags: ['Shortcuts', 'Quick Launch', 'Voice', 'TTS', 'Wake Words'] },
-    { id: 'advanced', title: 'Advanced', desc: 'Dev flags, lab features, system internals', tags: ['Lab', 'Engine A/B', 'System Internals'] },
-  ];
-  return items.map(i => `
-    <div class="browse-card" onclick="navigate('${i.id}')">
-      <p class="browse-title">${i.title}</p>
-      <p class="browse-desc">${i.desc}</p>
-      <div class="browse-tags">${i.tags.map(t => `<span class="browse-tag">${t}</span>`).join('')}</div>
     </div>
   `).join('');
 }
